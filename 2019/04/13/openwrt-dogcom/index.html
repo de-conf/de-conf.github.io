@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+  <link rel="preload" href="/css/main.css" as="style">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="apple-touch-icon" sizes="180x180" href="/image/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/image/mstile-150x150.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/image/favicon-16x16.png">
+  <link rel="mask-icon" href="/image/safari-pinned-tab.svg" color="#222">
+  <link rel="manifest" href="/image/android-chrome-192x192.png">
+  <meta name="google-site-verification" content="-qqAfP7661k-hcnJh2o1OiPyeopQZ54gRCAj-ZGqwhI">
+  <meta name="baidu-site-verification" content="mkLR55qTL0">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.css" integrity="sha256-mdaMxrItEW6hMIVJJNPKuX0B7KCSJQVEv3mVY4N2we4=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/themes/blue/pace-theme-minimal.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/pace.min.js" integrity="sha256-gqd7YTjg/BtfqWSwsJOvndl0Bxc8gFImLEkXQT8+qj0=" crossorigin="anonymous" defer></script>
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"deconf.xyz","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":true,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":true,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="0x00. 简介: 这是针对我校(西安石油)路由器认证给出的解决方案(包括ipv6 认证)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="如何构建路由drcom认证">
+<meta property="og:url" content="https://deconf.xyz/2019/04/13/openwrt-dogcom/index.html">
+<meta property="og:site_name" content="尘埃">
+<meta property="og:description" content="0x00. 简介: 这是针对我校(西安石油)路由器认证给出的解决方案(包括ipv6 认证)">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2019-04-12T16:24:28.000Z">
+<meta property="article:modified_time" content="2019-04-12T16:24:28.000Z">
+<meta property="article:author" content="Deconf">
+<meta property="article:tag" content="openwrt,linux">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://deconf.xyz/2019/04/13/openwrt-dogcom/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://deconf.xyz/2019/04/13/openwrt-dogcom/","path":"2019/04/13/openwrt-dogcom/","title":"如何构建路由drcom认证"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>如何构建路由drcom认证 | 尘埃</title>
+  
+
+
+
+  <script data-pjax defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{&quot;token&quot;: &quot;0091eed29aa44b9d974ccac11231cd72&quot;}'></script>
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/next-theme-pjax/0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.umd.js" integrity="sha256-QnJV4HT5r8i89ovZGRD86iynZqHerEbT2xt69vDM36I=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+  <script src="/js/third-party/pace.js" defer></script>
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+<link rel="alternate" href="/atom.xml" title="尘埃" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">尘埃</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">一万年太久  <br> 只争朝夕</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-服务"><a href="/service/" rel="section"><i class="fa fa-server fa-fw"></i>服务</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-sitemap"><a href="/sitemap.xml" rel="section"><i class="fa fa-sitemap fa-fw"></i>站点地图</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#0x00-%E7%AE%80%E4%BB%8B"><span class="nav-number">1.</span> <span class="nav-text">0x00. 简介:</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#0x01-OpenWrt"><span class="nav-number">2.</span> <span class="nav-text">0x01. OpenWrt</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#0x01-1%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8OpenWrt"><span class="nav-number">2.1.</span> <span class="nav-text">0x01 .1如何使用OpenWrt</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#0x02-%E6%9E%84%E5%BB%BAdrcom%E5%AE%89%E8%A3%85%E5%8C%85"><span class="nav-number">2.2.</span> <span class="nav-text">0x02. 构建drcom安装包</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#0x05-ipv6-NAT"><span class="nav-number">2.2.1.</span> <span class="nav-text">0x05 ipv6 NAT</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#0x06-%E5%90%8E%E8%AE%B0"><span class="nav-number">2.3.</span> <span class="nav-text">0x06. 后记</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Deconf"
+      src="/image/android-chrome-512x512.png">
+  <p class="site-author-name" itemprop="name">Deconf</p>
+  <div class="site-description" itemprop="description">个人笔记</div>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmY=" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;de-conf"><i class="fab fa-github fa-fw"></i>GitHub</span>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:mail@deconf.xyz" title="E-Mail → mailto:mail@deconf.xyz" rel="noopener me"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+      <span class="links-of-author-item">
+        <span class="exturl" data-url="aHR0cHM6Ly90Lm1lL2RlX2NvbmY=" title="Telegram → https:&#x2F;&#x2F;t.me&#x2F;de_conf"><i class="fab fa-telegram fa-fw"></i>Telegram</span>
+      </span>
+      <span class="links-of-author-item">
+        <a href="/atom.xml" title="RSS → &#x2F;atom.xml" rel="noopener me"><i class="fa fa-rss fa-fw"></i>RSS</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <span class="exturl cc-opacity" data-url="aHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LW5jLW5kLzQuMC9kZWVkLnpo"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_nd.svg" alt="Creative Commons"></span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://deconf.xyz/2019/04/13/openwrt-dogcom/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/image/android-chrome-512x512.png">
+      <meta itemprop="name" content="Deconf">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="尘埃">
+      <meta itemprop="description" content="个人笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="如何构建路由drcom认证 | 尘埃">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          如何构建路由drcom认证
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2019-04-13 00:24:28" itemprop="dateCreated datePublished" datetime="2019-04-13T00:24:28+08:00">2019-04-13</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Linux/" itemprop="url" rel="index"><span itemprop="name">Linux</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>1.8k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>7 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1 id="0x00-简介"><a href="#0x00-简介" class="headerlink" title="0x00. 简介:"></a>0x00. 简介:</h1><ol>
+<li>这是针对我校(西安石油)路由器认证给出的解决方案(包括ipv6 认证)</li>
+</ol>
+<span id="more"></span>
+<ol start="2">
+<li>drcom程序禁止开启热点,为此有大佬逆向了drcom程序,分析出了认证数据包的关键字,并且模拟了认证数据包,程序核心是发送认证数据包维持心跳包,由于跳过了drcom程序,所以可以使得一直保持在线状态.</li>
+<li>程序已经开源,有<span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RyY29tcy9kcmNvbS1nZW5lcmlj">python版本<i class="fa fa-external-link-alt"></i></span>,和<span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL21jaG9tZS9kb2djb20=">C语言版本<i class="fa fa-external-link-alt"></i></span><br>本文主要记录C语言版本使用方法(python对于小容量nand flash闪存芯片就是灾难,根本放不下)</li>
+<li>2019.09.06 更新日志: 优化ipv6认证shell脚本</li>
+</ol>
+<h1 id="0x01-OpenWrt"><a href="#0x01-OpenWrt" class="headerlink" title="0x01. OpenWrt"></a>0x01. OpenWrt</h1><p>简介:<br>OpenWrt项目是一个针对嵌入式设备的Linux操作系统。OpenWrt不是一个单一且不可更改的固件，而是提供了具有软件包管理功能的完全可写的文件系统。(划重点: Linux,可写文件系统)</p>
+<h2 id="0x01-1如何使用OpenWrt"><a href="#0x01-1如何使用OpenWrt" class="headerlink" title="0x01 .1如何使用OpenWrt"></a>0x01 .1如何使用OpenWrt</h2><ol start="0">
+<li>准备工作:<br> 0.1 一个任意Linux发行版(如果你使用win,需要准备虚拟机)<br> 0.2 网线,路由器</li>
+<li>硬件基础<br>支持的设备 <span class="exturl" data-url="aHR0cHM6Ly9vcGVud3J0Lm9yZy96aC90b2gvc3RhcnQ=">见链接<i class="fa fa-external-link-alt"></i></span></li>
+<li>如何刷入</li>
+</ol>
+<mark class="label danger">高度危险</mark>
+<mark class="label warning">风险提示:误操作可能导致路由器变砖</mark>(<mark class="label danger">无编程器可能导致报废</mark>)
+<p>某些设备支持直接刷入(eg:linksyswrt 系列<br>某些不支持直接刷入(eg: 小米路由青春版<br>相关信息可以查阅 <code>goole 你的设备型号 openwrt</code>来判断<br>另外,<mark class="label success">推荐使用OpenWrt官方固件</mark></p>
+<mark class="label warning">注意,版本最好为Current Stable Release</mark>(或自己构建),毕竟你不知道他人固件里有没有私货,还有一点就是下文中的SDK和刷入版本需要一致,不然会遇到编译出来的安装包无法安装的问题!!!
+<p>OpenWrt官方固件刷入<span class="exturl" data-url="aHR0cHM6Ly9vcGVud3J0Lm9yZy96aC90b2gvdmlld3MvdG9oX2Z3ZG93bmxvYWQ=">下载地址<i class="fa fa-external-link-alt"></i></span></p>
+<h2 id="0x02-构建drcom安装包"><a href="#0x02-构建drcom安装包" class="headerlink" title="0x02. 构建drcom安装包"></a>0x02. 构建drcom安装包</h2><ol>
+<li>(win: 打开虚拟机,选择nat网络模式,打开你的Linux发行版 查看发现版命令 <code>lsb_release -a</code></li>
+<li>根据自己的Linux发行版安装必要的依赖<br><span class="exturl" data-url="aHR0cHM6Ly9vcGVud3J0Lm9yZy9kb2NzL2d1aWRlLWRldmVsb3Blci9idWlsZC1zeXN0ZW0vaW5zdGFsbC1idWlsZHN5c3RlbSNleGFtcGxlc19vZl9wYWNrYWdlX2luc3RhbGxhdGlvbnM=">参考链接<i class="fa fa-external-link-alt"></i></span></li>
+<li>下载OpenWrt SDK<br>使用ssh 连接路由cat /proc/cpuinfo查看路由信息<br>根据路由选择SDK (这里以常用的mtk7620芯片举例)<br>下载地址: <span class="exturl" data-url="aHR0cHM6Ly9kb3dubG9hZHMub3BlbndydC5vcmcv">https://downloads.openwrt.org/<i class="fa fa-external-link-alt"></i></span></li>
+</ol>
+<p>下载openwrt-sdk-18.06.1-ramips-mt7620_gcc-7.3.0_musl.Linux-x86_64.tar.xz注意是有gcc的!</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ wget https://downloads.openwrt.org/releases/18.06.2/targets/ramips/mt7620/openwrt-sdk-18.06.1-ramips-mt7620_gcc-7.3.0_musl.Linux-x86_64.tar.xz #mtk7620 SDK</span><br><span class="line">$ tar -vxf openwrt-sdk*</span><br><span class="line">$ cd openwrt-sdk*</span><br></pre></td></tr></tbody></table></figure>
+<p>接下来拉取drcom源码</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ git clone https://github.com/mchome/openwrt-dogcom.git package/openwrt-dogcom</span><br><span class="line">$ git clone https://github.com/mchome/luci-app-dogcom.git package/luci-app-dogcom</span><br></pre></td></tr></tbody></table></figure>
+<p>接下来编译路由安装包</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ make package/openwrt-dogcom/compile</span><br><span class="line">$ make package/luci-app-dogcom/compile</span><br></pre></td></tr></tbody></table></figure>
+<p>如果没有问题,现在就已经构建好了<br>现在可以去当前目录下的bin文件夹下找到dogcom.ipk,luci-app-dogcom.ipk,之后cd进该目录/在此处打开终端</p>
+<ol start="4">
+<li>录屏教程</li>
+</ol>
+<link rel="stylesheet" type="text/css" href="/assets/asciinema-player.css"><script src="/assets/asciinema-player.js"></script><asciinema-player src="compile.cast"></asciinema-player>
+## 0x03 安装dogcom安装包,启动认证程序
+1. 上传并安装dogcom软件
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">$scp dogcom*.ipk luci-app-dogcom*.ipk root@192.168.1.1:/rooot/</span><br><span class="line">$ ssh root@192.168.1.1</span><br><span class="line">root@OpenWrt:~# ls #查看文件是否上传成功</span><br><span class="line">root@OpenWrt:~# opkg install dogcom*.ipk luci-app-dogcom*.ipk</span><br></pre></td></tr></tbody></table></figure>
+2. 现在可以把网线插入路由器的`wan`口了
+3. 修改配置文件
+1.登录路由器
+` ssh root@192.168.1.1 `
+2.修改配置文件
+` vim /etc/dogcom.conf `
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">server = '192.168.255.249'</span><br><span class="line">username='***********'          #校园网账号</span><br><span class="line">password='***********'          #校园网密码</span><br><span class="line">CONTROLCHECKSTATUS = '\x20'</span><br><span class="line">ADAPTERNUM = '\x05'</span><br><span class="line">host_ip = '10.29.6.70'         #主机地址</span><br><span class="line">IPDOG = '\x01'</span><br><span class="line">host_name = 'boom'  </span><br><span class="line">PRIMARY_DNS = '10.200.4.1'</span><br><span class="line">dhcp_server = '10.29.6.254'    #楼层路由地址</span><br><span class="line">AUTH_VERSION = '\x0a\x00'</span><br><span class="line">mac = 0xb025aa1               #mac地址，前面加0x</span><br><span class="line">host_os = 'Windows'</span><br><span class="line">KEEP_ALIVE_VERSION = '\xdc\x02'</span><br><span class="line">ror_version = False</span><br></pre></td></tr></tbody></table></figure>
+修改好了之后`:wq`保存退出
+3. 启动drcom程序
+`/etc/init.d/dogcom start &amp;&amp; /etc/init.d/dogcom enable`
+4. 测试连通性
+方法一: ping baidu.com
+二: 打开 http://192.168.255.249/ 看是否在线
+三: `ps |grep dogcom` #看是否有dogcom进程
+## 0x04 添加ipv6认证
+概述:由于我校新加了ipv6认证,所以ipv6访问会出现一定问题.
+经过观察,发现访问ipv6地址时浏览器会跳转到 http://192.168.255.249,所以抓了一次包,wireshark截图如下
+![ipv6-auth](drcom-ipv6-auth.png)
+所以ipv6认证方式显而易见,是通过一次GET请求来实现的,模拟这一过程就好!
+### 依赖软件
+`opkg update &amp;&amp; opkg install curl`
+如果遇到超时,需要换下openwrt的源
+`sed -i 's_downloads.openwrt.org_mirrors.tuna.tsinghua.edu.cn/openwrt_' /etc/opkg/distfeeds.conf`
+### ipv6-auth脚本
+`vim /etc/ipv6-auth.sh`
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">#! /bin/sh</span><br><span class="line">ip6=`ip address show | grep "2001" |awk '{print $2}' |cut -d '/' -f 1`</span><br><span class="line">number=0</span><br><span class="line">while [ -z "$ip6"]; do</span><br><span class="line">    sleep 3</span><br><span class="line">    ip6=`ip address show | grep "2001" |awk '{print $2}' |cut -d '/' -f 1`</span><br><span class="line">    ((number ++));</span><br><span class="line">    if [ $number -gt 6 ]; then</span><br><span class="line">        break;</span><br><span class="line">    fi</span><br><span class="line">done</span><br><span class="line">if [ -z "$ip6"  ]; then</span><br><span class="line">    echo "get ipv6 address fail" &gt; /tmp/ipv6.log</span><br><span class="line">    logger -t IPV6 "get ipv6 address fail"</span><br><span class="line">else</span><br><span class="line">    curl -s -o /dev/null http://192.168.255.249/1.htm?mv6=$ip6&amp;url=http://npupt.com/ 2&gt;&amp;1</span><br><span class="line">    echo "ipv6 auth success" &gt; /tmp/ipv6.log</span><br><span class="line">    logger -t IPv6 "IPv6 auth sucess."</span><br><span class="line">fi</span><br><span class="line"></span><br><span class="line">exit 0</span><br></pre></td></tr></tbody></table></figure>
+开机认证
+`/etc/rc.local`
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">sh /etc/ipv6-auth.sh</span><br></pre></td></tr></tbody></table></figure>
+另外ipv6认证维持时间据我观察好像是12小时
+故还得写个定时任务
+`/etc/crontabs/root`
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">0 */3 * * * /etc/ipv6-auth.sh #每三小时发送一次认证请求</span><br></pre></td></tr></tbody></table></figure>
+重启路由器
+测试 `ping ipv6.google.com`
+
+<p>但是这个时候只是路由器ipv6连通了,下面的设备ipv6依旧不通,鉴于认证方式基于ipv6地址,故无法采用<code>ipv6 relay</code>,<code>ipv6 passthrougth</code>技术,可选的只有<code>ipv6 nat</code></p>
+<h3 id="0x05-ipv6-NAT"><a href="#0x05-ipv6-NAT" class="headerlink" title="0x05 ipv6 NAT"></a>0x05 ipv6 NAT</h3><p>这部分参考了清华大学的openwrt ipv6讨论<br><span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL3R1bmEvaXB2Ni50c2luZ2h1YS5lZHUuY24vYmxvYi9tYXN0ZXIvb3BlbndydC5tZA==">见地址<i class="fa fa-external-link-alt"></i></span>推荐阅读</p>
+<ol>
+<li>安装需求包<br><code>opkg install ip6tables kmod-ipt-nat6 kmod-ip6tables kmod-ip6tables-extra luci-proto-ipv6 iputils-traceroute6</code></li>
+<li>开启默认通告</li>
+</ol>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">uci set dhcp.lan.ra_default='1'</span><br><span class="line">uci commit dhcp</span><br></pre></td></tr></tbody></table></figure>
+<ol start="3">
+<li>加入nat6的路由表<br>在<code>/etc/firewall.user</code>加上</li>
+</ol>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">WAN6=eth0</span><br><span class="line">LAN=br-lan</span><br><span class="line">ip6tables -t nat -A POSTROUTING -o $WAN6 -j MASQUERADE</span><br><span class="line">ip6tables -A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT</span><br><span class="line">ip6tables -A FORWARD -i $LAN -j ACCEPT</span><br></pre></td></tr></tbody></table></figure>
+<p>WAN6和LAN分别改成外网IPv6和内网网卡(interface)的名字，注意不是防火墙区域(zone)的名字，也不是LuCI里面Network-&gt;Interfaces里面看到的名字，而是ifconfig看到的名字<br>4. 默认网关设置<br>添加<code>/etc/hotplug.d/iface/99-ipv6</code></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">#!/bin/sh</span><br><span class="line">[ "$ACTION" = ifup ] || exit 0</span><br><span class="line">iface=wan6</span><br><span class="line">[ -z "$iface" -o "$INTERFACE" = "$iface" ] || exit 0</span><br><span class="line">ip -6 route add `ip -6 route show default|sed -e 's/from [^ ]* //'`</span><br><span class="line">logger -t IPv6 "Add IPv6 default route."</span><br></pre></td></tr></tbody></table></figure>
+<p>记得加可执行权限<br><code>chmod +x /etc/hotplug.d/iface/99-ipv6</code><br>5. 重启,收工<br>如果没特殊情况,现在你的路由器可以下发ipv6地址了,并且ipv6可以连通了,但是针对某些网站(npupt.com)访问依旧会出现问题,这是由于ipv6 nat下发的是私有ipv6地址,经过转换之后出去的.所以浏览器默认你没有公网ipv6,导致couldflare防火墙认为你没有ipv6地址造成的.暂无解决办法(已解决,见下文)<br>6. 浏览器ipv6问题<br>经过朋友提醒,浏览器有一个特性,它不认 <code>fd</code>开头</p>
+<p>的ipv6地址,它认为你拿的是私有地址,所以浏览页面一直使用ipv4,也就造成npupt.com等只允许ipv6的网站上不去,所以把fd开头改成dd开头就好了!<br>#修改ipv6前缀 (修改ula_prefix那一行)</p>
+<p><code>vim /etc/config/network </code> </p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">config globals 'globals'</span><br><span class="line">        option ula_prefix 'dd86:acf7:b93b::/48'</span><br></pre></td></tr></tbody></table></figure>
+<h2 id="0x06-后记"><a href="#0x06-后记" class="headerlink" title="0x06. 后记"></a>0x06. 后记</h2><p>个人文章,难免有错误,欢迎各位留言和指正!<br>当然如果你按照此文配置遇到了问题,欢迎留言,我会尽力帮助!233<br>完结了!!!</p>
+<mark class="label danger">FBI Warning</mark>
+<mark class="label warning"> 本文仅限于研究,不得用于商业用途!!!负责后果自负!!!</mark>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>Deconf
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://deconf.xyz/2019/04/13/openwrt-dogcom/" title="如何构建路由drcom认证">https://deconf.xyz/2019/04/13/openwrt-dogcom/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <span class="exturl" data-url="aHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LW5jLW5kLzQuMC9kZWVkLnpo"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-ND</span> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/openwrt-linux/" rel="tag"># openwrt,linux</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2019/02/25/rebuild/" rel="prev" title="Rebuild Blog">
+                  <i class="fa fa-angle-left"></i> Rebuild Blog
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2019/09/06/dd-aliyun/" rel="next" title="阿里云安装Arch Linux">
+                  阿里云安装Arch Linux <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    
+  <div class="comments" id="disqus_thread">
+    <noscript>Please enable JavaScript to view the comments powered by Disqus.</noscript>
+  </div>
+  
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2019 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="user"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Deconf</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">24k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">1:27</span>
+  </span>
+</div>
+  <div class="powered-by">由 <span class="exturl" data-url="aHR0cHM6Ly9oZXhvLmlv">Hexo</span> & <span class="exturl" data-url="aHR0cHM6Ly90aGVtZS1uZXh0LmpzLm9yZw==">NexT.Gemini</span> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+  <span class="exturl github-corner" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmY=" title="在 GitHub 上关注我" aria-label="在 GitHub 上关注我"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></span>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="disqus" type="application/json">{"enable":true,"shortname":"de-conf","count":false,"i18n":{"disqus":"disqus"}}</script>
+<script src="/js/third-party/comments/disqus.js" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+  <link rel="preload" href="/css/main.css" as="style">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="apple-touch-icon" sizes="180x180" href="/image/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/image/mstile-150x150.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/image/favicon-16x16.png">
+  <link rel="mask-icon" href="/image/safari-pinned-tab.svg" color="#222">
+  <link rel="manifest" href="/image/android-chrome-192x192.png">
+  <meta name="google-site-verification" content="-qqAfP7661k-hcnJh2o1OiPyeopQZ54gRCAj-ZGqwhI">
+  <meta name="baidu-site-verification" content="mkLR55qTL0">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.css" integrity="sha256-mdaMxrItEW6hMIVJJNPKuX0B7KCSJQVEv3mVY4N2we4=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/themes/blue/pace-theme-minimal.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/pace.min.js" integrity="sha256-gqd7YTjg/BtfqWSwsJOvndl0Bxc8gFImLEkXQT8+qj0=" crossorigin="anonymous" defer></script>
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"deconf.xyz","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":true,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":true,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="一台 CentOS 5.6 的老机器，跑得越久，剩下的内存越少。 这种时候我一般先打开 top，按一下大写的 M。运气好的话，排在第一位的进程能替我省下大半天工夫。 这回排第一的那位看起来比我还无辜。往下翻了几屏，也没找到哪个进程的 RES 在跟着监控曲线往上爬。 那就有意思了。内存总得记在谁的账上吧？">
+<meta property="og:type" content="article">
+<meta property="og:title" content="进程都退出了，内存怎么还在涨？用 SystemTap 追一笔内核的旧账">
+<meta property="og:url" content="https://deconf.xyz/2023/07/28/systemtap-memory-leak/index.html">
+<meta property="og:site_name" content="尘埃">
+<meta property="og:description" content="一台 CentOS 5.6 的老机器，跑得越久，剩下的内存越少。 这种时候我一般先打开 top，按一下大写的 M。运气好的话，排在第一位的进程能替我省下大半天工夫。 这回排第一的那位看起来比我还无辜。往下翻了几屏，也没找到哪个进程的 RES 在跟着监控曲线往上爬。 那就有意思了。内存总得记在谁的账上吧？">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2023-07-28T07:37:05.000Z">
+<meta property="article:modified_time" content="2023-11-22T08:32:06.000Z">
+<meta property="article:author" content="Deconf">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="SystemTap">
+<meta property="article:tag" content="Zabbix">
+<meta property="article:tag" content="curl">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://deconf.xyz/2023/07/28/systemtap-memory-leak/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://deconf.xyz/2023/07/28/systemtap-memory-leak/","path":"2023/07/28/systemtap-memory-leak/","title":"进程都退出了，内存怎么还在涨？用 SystemTap 追一笔内核的旧账"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>进程都退出了，内存怎么还在涨？用 SystemTap 追一笔内核的旧账 | 尘埃</title>
+  
+
+
+
+  <script data-pjax defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{&quot;token&quot;: &quot;0091eed29aa44b9d974ccac11231cd72&quot;}'></script>
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/next-theme-pjax/0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.umd.js" integrity="sha256-QnJV4HT5r8i89ovZGRD86iynZqHerEbT2xt69vDM36I=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+  <script src="/js/third-party/pace.js" defer></script>
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+<link rel="alternate" href="/atom.xml" title="尘埃" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">尘埃</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">一万年太久  <br> 只争朝夕</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-服务"><a href="/service/" rel="section"><i class="fa fa-server fa-fw"></i>服务</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-sitemap"><a href="/sitemap.xml" rel="section"><i class="fa fa-sitemap fa-fw"></i>站点地图</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#0x00-%E5%85%88%E6%8A%8A%E8%B4%A6%E5%AF%B9%E4%B8%8A"><span class="nav-number">1.</span> <span class="nav-text">0x00. 先把账对上</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#0x01-%E7%94%A8-SystemTap-%E6%9F%A5%E4%B8%80%E6%9F%A5%EF%BC%8C%E8%B0%81%E5%AE%B6%E7%9A%84%E9%97%A8%E7%89%8C%E8%B6%8A%E6%8C%82%E8%B6%8A%E5%A4%9A"><span class="nav-number">2.</span> <span class="nav-text">0x01. 用 SystemTap 查一查，谁家的门牌越挂越多</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%8E%A2%E9%92%88%E4%B8%8B%E5%9C%A8%E5%93%AA%E5%84%BF"><span class="nav-number">2.1.</span> <span class="nav-text">探针下在哪儿</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E4%B8%80%E8%BD%AE%EF%BC%9A%E5%8F%AA%E7%9C%8B%E7%9B%AE%E5%BD%95%EF%BC%8C%E4%B8%8D%E7%9C%8B%E8%BF%9B%E7%A8%8B"><span class="nav-number">2.2.</span> <span class="nav-text">第一轮：只看目录，不看进程</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#0x02-%E9%A1%BA%E7%9D%80%E7%9B%AE%E5%BD%95%E6%89%BE%E8%BF%9B%E7%A8%8B"><span class="nav-number">3.</span> <span class="nav-text">0x02. 顺着目录找进程</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9D%A5%E5%BE%97%E6%9C%80%E5%A4%9A%E7%9A%84%EF%BC%8C%E7%95%99%E4%B8%8B%E7%9A%84%E4%B9%9F%E6%9C%80%E5%A4%9A%E5%90%97%EF%BC%9F"><span class="nav-number">3.1.</span> <span class="nav-text">来得最多的，留下的也最多吗？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%86%8D%E5%8E%BB%E7%94%A8%E6%88%B7%E6%80%81%E6%A0%B8%E5%AF%B9%E6%96%87%E4%BB%B6%E5%90%8D"><span class="nav-number">3.2.</span> <span class="nav-text">再去用户态核对文件名</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#0x03-curl-%E9%83%BD%E8%B7%91%E5%AE%8C%E4%BA%86%EF%BC%8C%E5%8E%BB%E5%93%AA%E5%84%BF%E6%89%BE%E5%AE%83%E7%88%B9%EF%BC%9F"><span class="nav-number">4.</span> <span class="nav-text">0x03. curl 都跑完了，去哪儿找它爹？</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#0x04-%E6%89%BE%E5%88%B0%E8%B0%83%E7%94%A8%E6%96%B9%EF%BC%8C%E8%BF%98%E5%BE%97%E7%AE%97%E7%AE%97%E5%AE%83%E6%9C%89%E6%B2%A1%E6%9C%89%E8%BF%99%E4%B8%AA%E6%9C%AC%E4%BA%8B"><span class="nav-number">5.</span> <span class="nav-text">0x04. 找到调用方，还得算算它有没有这个本事</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="nav-number">5.1.</span> <span class="nav-text">参考资料</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Deconf"
+      src="/image/android-chrome-512x512.png">
+  <p class="site-author-name" itemprop="name">Deconf</p>
+  <div class="site-description" itemprop="description">个人笔记</div>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmY=" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;de-conf"><i class="fab fa-github fa-fw"></i>GitHub</span>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:mail@deconf.xyz" title="E-Mail → mailto:mail@deconf.xyz" rel="noopener me"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+      <span class="links-of-author-item">
+        <span class="exturl" data-url="aHR0cHM6Ly90Lm1lL2RlX2NvbmY=" title="Telegram → https:&#x2F;&#x2F;t.me&#x2F;de_conf"><i class="fab fa-telegram fa-fw"></i>Telegram</span>
+      </span>
+      <span class="links-of-author-item">
+        <a href="/atom.xml" title="RSS → &#x2F;atom.xml" rel="noopener me"><i class="fa fa-rss fa-fw"></i>RSS</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <span class="exturl cc-opacity" data-url="aHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LW5jLW5kLzQuMC9kZWVkLnpo"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_nd.svg" alt="Creative Commons"></span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://deconf.xyz/2023/07/28/systemtap-memory-leak/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/image/android-chrome-512x512.png">
+      <meta itemprop="name" content="Deconf">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="尘埃">
+      <meta itemprop="description" content="个人笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="进程都退出了，内存怎么还在涨？用 SystemTap 追一笔内核的旧账 | 尘埃">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          进程都退出了，内存怎么还在涨？用 SystemTap 追一笔内核的旧账
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2023-07-28 15:37:05" itemprop="dateCreated datePublished" datetime="2023-07-28T15:37:05+08:00">2023-07-28</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2023-11-22 16:32:06" itemprop="dateModified" datetime="2023-11-22T16:32:06+08:00">2023-11-22</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Linux/" itemprop="url" rel="index"><span itemprop="name">Linux</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>4.4k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>16 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>一台 CentOS 5.6 的老机器，跑得越久，剩下的内存越少。</p>
+<p>这种时候我一般先打开 <code>top</code>，按一下大写的 <code>M</code>。运气好的话，排在第一位的进程能替我省下大半天工夫。</p>
+<p>这回排第一的那位看起来比我还无辜。往下翻了几屏，也没找到哪个进程的 RES 在跟着监控曲线往上爬。</p>
+<p>那就有意思了。内存总得记在谁的账上吧？</p>
+<span id="more"></span>
+
+<blockquote>
+<p>这篇是旧故障复盘。原始探针日志没有保留下来，下面按排查思路重写了脚本。表格、PID 和调用链均为读数示例，不是当年的终端实录。内核函数以 Linux 2.6.18 上游源码为参照，发行版的回移补丁要以现场为准。</p>
+</blockquote>
+<h1 id="0x00-先把账对上"><a href="#0x00-先把账对上" class="headerlink" title="0x00. 先把账对上"></a>0x00. 先把账对上</h1><figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">grep <span class="attr">-E</span> <span class="string">'^(MemTotal|MemFree|Buffers|Cached|Slab|SReclaimable|SUnreclaim):'</span> /proc/meminfo</span><br><span class="line">slabtop <span class="attr">-o</span> <span class="attr">-s</span> c</span><br></pre></td></tr></tbody></table></figure>
+
+<p>这次值得追的是 <code>Slab</code>。它占了很大一块，按缓存大小排，排在前面的是 <code>dentry</code>。有些老内核没把 <code>Slab</code> 拆成 <code>SReclaimable</code> 和 <code>SUnreclaim</code>，没看到这两行也没关系。</p>
+<p>不过，排第一只说明家底厚。万一它从开机起就这么大，今天这条斜线可就赖错人了。我更想看的是，<strong>监控上多出来的那块内存，跟同一段时间里多出来的 dentry，数量级能不能对上。</strong></p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 单独开一个终端，跟后面的探针同时采。Ctrl-C 结束。</span></span><br><span class="line"><span class="keyword">while</span> :; <span class="keyword">do</span></span><br><span class="line">    <span class="built_in">date</span> <span class="string">'+%F %T'</span></span><br><span class="line">    grep <span class="string">'^Slab:'</span> /proc/meminfo</span><br><span class="line">    awk <span class="string">'$1 == "dentry" || $1 == "dentry_cache" {</span></span><br><span class="line"><span class="string">        printf "active=%s slots=%s objsize=%s payload=%.1f MiB\n",</span></span><br><span class="line"><span class="string">               $2, $3, $4, $2 * $4 / 1048576</span></span><br><span class="line"><span class="string">    }'</span> /proc/slabinfo</span><br><span class="line">    <span class="built_in">cat</span> /proc/sys/fs/dentry-state</span><br><span class="line">    <span class="built_in">sleep</span> 10</span><br><span class="line"><span class="keyword">done</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p><code>slabinfo</code> 的第二列是活跃对象数，第四列是单个对象大小。假设多了 100 万个 192 字节的对象，光对象本身就有约 183 MiB。分配器还会留空槽，长文件名也可能另占内存，所以别拿这个乘积硬凑 <code>Slab</code> 的最后一位数。</p>
+<p>有两个数放在一起看，挺像内核在跟人抬杠：<code>slabinfo</code> 说这些对象是 <strong>active</strong> 的，<code>dentry-state</code> 第二列却说有一大堆是 <strong>unused</strong> 的。</p>
+<p>两边都没撒谎。对分配器来说，这块地方还借给 VFS 用着；对 VFS 来说，现在没人引用这条目录项，先留着，说不定待会儿还有人来问。</p>
+<p>来问什么呢？比如 <code>/tmp/hello</code> 在不在。内核可以记住「在，对应这个 inode」，也可以记住「不在」。后一种叫 <strong>negative dentry</strong>。它也占内存。</p>
+<p>这里得忍住，别把 <code>unused</code> 直接读成 <code>negative</code>。一个说有没有人在用，一个说有没有对应的 inode。到这一步，我们只知道目录项在涨，连涨的是哪一种都还不知道。</p>
+<h1 id="0x01-用-SystemTap-查一查，谁家的门牌越挂越多"><a href="#0x01-用-SystemTap-查一查，谁家的门牌越挂越多" class="headerlink" title="0x01. 用 SystemTap 查一查，谁家的门牌越挂越多"></a>0x01. 用 SystemTap 查一查，谁家的门牌越挂越多</h1><p>查资料时看到<span class="exturl" data-url="aHR0cHM6Ly9kZXZlbG9wZXIuYWxpeXVuLmNvbS9hcnRpY2xlLzEzMTg3MA==">一个很有意思的案例<i class="fa fa-external-link-alt"></i></span>。作者从内核的 LRU 链表里往外捞路径，给已经堆在机器里的 dentry 做了一次人口普查。好处是连上个月留下来的都能看到。</p>
+<p>我想换个问法：趁曲线还在涨，给接下来进门的一批对象发号码牌，过一会儿看看谁还没走。这样既不用在老机器上遍历一条长得吓人的链表，还能趁办入住的时候问一句：您是哪位送来的？</p>
+<p>代价也很明确。要是内存已经涨完了，现场只剩一堆旧对象，下面这套增量追踪就看不见当年的肇事者。</p>
+<h2 id="探针下在哪儿"><a href="#探针下在哪儿" class="headerlink" title="探针下在哪儿"></a>探针下在哪儿</h2><p>我差点把探针下在了 <code>d_alloc()</code>。翻了下 <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL3RvcnZhbGRzL2xpbnV4L2Jsb2IvdjIuNi4xOC9mcy9kY2FjaGUuYw==">fs/dcache.c<i class="fa fa-external-link-alt"></i></span>，刚申请出来的 dentry，<code>d_inode</code> 本来就是空的。这个时候数 <code>NULL</code>，跟去产房统计有多少人没考过驾照差不多。</p>
+<p>以当时常见的 ext3 为例，沿着 <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL3RvcnZhbGRzL2xpbnV4L2Jsb2IvdjIuNi4xOC9mcy9leHQzL25hbWVpLmM=">ext3_lookup()<i class="fa fa-external-link-alt"></i></span> 往下读，没找到文件时有这么一条路径：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">ext3_lookup()</span><br><span class="line">  d_splice_alias(NULL, dentry)</span><br><span class="line">    d_add(dentry, NULL)</span><br><span class="line">      d_instantiate(dentry, NULL)</span><br><span class="line">      d_rehash(dentry)</span><br></pre></td></tr></tbody></table></figure>
+
+<p>到 <a target="_blank" rel="noopener" href="https://github.com/torvalds/linux/blob/v2.6.18/include/linux/dcache.h"><code>d_add()</code></a> 调用 <code>d_rehash()</code> 时，这次查找的结果已经有了。于是选两个记账点：</p>
+<ul>
+<li><code>d_rehash</code> 入口看 <code>d_inode</code>，记录准备入哈希表时为负的对象。它是入表事件，不等于一次新的内存分配。</li>
+<li><code>d_free</code> 入口按对象地址销账。这里已经走向销毁，但后面还有 <code>call_rcu()</code>，并不代表这一微秒 slab 就拿回了内存。别拿 <code>dput()</code> 代替它，最后一个引用放下后，目录项完全可以继续待在缓存里。</li>
+</ul>
+<p>先确认机器上真有这些探针。下面要用 root 权限，先在同版本测试机上跑。老系统得准备与 <code>uname -r</code> <strong>完全匹配</strong>的 <code>kernel-devel</code>、<code>kernel-debuginfo</code> 和对应架构的 debuginfo 依赖，通用仓库里的最新版帮不上忙。</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">uname</span> <span class="attr">-r</span></span><br><span class="line">stap <span class="attr">-V</span></span><br><span class="line">stap <span class="attr">-L</span> <span class="string">'kernel.function("d_rehash").call'</span></span><br><span class="line">stap <span class="attr">-L</span> <span class="string">'kernel.function("d_free").call'</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>下面假设前者的参数叫 <code>$entry</code>，后者叫 <code>$dentry</code>。如果被内联、改了名字或者缺少 DWARF，先对照发行版源码和 <code>stap -L</code> 选点。尤其不能只挂上入口，没挂上出口，然后兴高采烈地宣布找到了泄漏。</p>
+<h2 id="第一轮：只看目录，不看进程"><a href="#第一轮：只看目录，不看进程" class="headerlink" title="第一轮：只看目录，不看进程"></a>第一轮：只看目录，不看进程</h2><p><code>dcache-cohort.stp</code> 做两件事。前 10 秒把正、负入表事件都数一遍，对负向事件随机抽 1/32，按对象地址去重。接下来 50 秒不再接新客，只给刚才那批人办退房。最后按留下来的样本数倒排。</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br></pre></td><td class="code"><pre><span class="line">global collecting, elapsed, positive, negative, tracked, duplicate</span><br><span class="line">global owner[8192], born[8192], admitted[2048], remaining[2048]</span><br><span class="line">global lifetime</span><br><span class="line"></span><br><span class="line">probe begin { collecting = 1 }</span><br><span class="line"></span><br><span class="line">probe kernel.function("d_rehash").call {</span><br><span class="line">    if (!collecting) next</span><br><span class="line">    if ($entry-&gt;d_inode != 0) {</span><br><span class="line">        positive &lt;&lt;&lt; 1</span><br><span class="line">        next</span><br><span class="line">    }</span><br><span class="line">    negative &lt;&lt;&lt; 1</span><br><span class="line">    if (randint(32) != 0) next</span><br><span class="line"></span><br><span class="line">    addr = $entry</span><br><span class="line">    if (addr in owner) {</span><br><span class="line">        duplicate++</span><br><span class="line">        next</span><br><span class="line">    }</span><br><span class="line">    dir = sprintf("%s/%s",</span><br><span class="line">        kernel_string($entry-&gt;d_parent-&gt;d_parent-&gt;d_name-&gt;name),</span><br><span class="line">        kernel_string($entry-&gt;d_parent-&gt;d_name-&gt;name))</span><br><span class="line">    owner[addr] = dir</span><br><span class="line">    born[addr] = gettimeofday_us()</span><br><span class="line">    admitted[dir]++</span><br><span class="line">    remaining[dir]++</span><br><span class="line">    tracked++</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">probe kernel.function("d_free").call {</span><br><span class="line">    addr = $dentry</span><br><span class="line">    if (!(addr in owner)) next</span><br><span class="line">    dir = owner[addr]</span><br><span class="line">    remaining[dir]--</span><br><span class="line">    lifetime &lt;&lt;&lt; (gettimeofday_us() - born[addr]) / 1000</span><br><span class="line">    delete owner[addr]</span><br><span class="line">    delete born[addr]</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">probe timer.s(1) {</span><br><span class="line">    elapsed++</span><br><span class="line">    if (elapsed == 10) collecting = 0</span><br><span class="line">    if (elapsed == 60) exit()</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">probe end {</span><br><span class="line">    printf("positive=%d negative=%d tracked=%d duplicate=%d\n",</span><br><span class="line">           @count(positive), @count(negative), tracked, duplicate)</span><br><span class="line">    printf("   kept   seen   gone  kept%%  parent\n")</span><br><span class="line">    foreach (dir in remaining- limit 10) {</span><br><span class="line">        n = admitted[dir]</span><br><span class="line">        k = remaining[dir]</span><br><span class="line">        printf("%7d %6d %6d %5d%%  %s\n", k, n, n-k, 100*k/n, dir)</span><br><span class="line">    }</span><br><span class="line">    if (@count(lifetime)) {</span><br><span class="line">        printf("matched frees only, age in ms:\n")</span><br><span class="line">        print(@hist_log(lifetime))</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">stap <span class="attr">-p2</span> dcache-cohort.stp</span><br><span class="line">stap <span class="attr">-t</span> dcache-cohort.stp</span><br></pre></td></tr></tbody></table></figure>
+
+<p><code>-p2</code> 先做探针解析和语义检查，第二条才实际运行。先读 stderr，确认没有跳过探针、读地址失败或者数组溢出。高负载下先缩短收样时间或调低采样率；采样能少做字符串处理，却省不掉每次命中内核探针的开销。丢了销账事件，下面的留存率就会虚高。</p>
+<p>假设看到这么一张表：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">positive=18240 negative=64137 tracked=2000 duplicate=2</span><br><span class="line">   kept   seen   gone  kept%  parent</span><br><span class="line">   1140   1200     60    95%  pki/nssdb</span><br><span class="line">     36    720    684     5%  tmp/build</span><br><span class="line">     24     80     56    30%  var/run</span><br></pre></td></tr></tbody></table></figure>
+
+<p>最初我想按留存率排。后来一想，某个目录要是只来过一个，恰好还没走，岂不是以 100% 的好成绩荣登榜首？还是先看 <code>kept</code>。这组数里总共留下 1,200 个样本，<code>pki/nssdb</code> 一家占了 1,140 个。另一个很忙的 <code>tmp/build</code>，大部分已经自己收拾干净了。</p>
+<p>这比一直采到最后一秒再看余额公平些。否则一个刚刚出生的对象，连退房的机会都没有。现在每个留下的对象至少经过了约 50 秒的观察。直方图则只算已经配对销毁的样本，<strong>还活着的没有算进去</strong>，拿它求全体对象的平均寿命会偏短。</p>
+<p>还有几笔账不能混：这里记的是入表时的状态，之后转正、改名都不会重分组；重复入表有更多机会被抽中，<code>duplicate</code> 也只数再次抽中的地址。两级目录名可能重名。不能把 <code>kept</code> 乘 32 当成整机净增长，更不能从这张表断言内核永远不会回收它们。</p>
+<p>不过，下一步该盯哪儿已经很清楚了。一个放证书数据库的目录，怎么会有这么多名字查无此人？</p>
+<h1 id="0x02-顺着目录找进程"><a href="#0x02-顺着目录找进程" class="headerlink" title="0x02. 顺着目录找进程"></a>0x02. 顺着目录找进程</h1><p>这时候再去 <code>ls</code> 那个目录，多少有点想为难 <code>ls</code>。我们找的恰好是一批不存在的文件。</p>
+<p>第二轮把筛子倒过来。只看第一轮排在前面的目录，这次不抽样，记下当前进程名、命中次数和几个文件名。短命进程每跑一次就换一个 PID，按 PID 排榜很容易把同一个程序拆成几百个倒数第一。所以按 <code>execname()</code> 聚合，PID 单独用来数这一分钟里见过多少个不同的进程号。</p>
+<p><code>dcache-who.stp</code> 的两个参数分别是上一级目录名和直接父目录名：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line">global hits[256], observed[8192], npids[256]</span><br><span class="line">global bucket[256], seconds</span><br><span class="line"></span><br><span class="line">probe kernel.function("d_rehash").call {</span><br><span class="line">    if ($entry-&gt;d_inode != 0) next</span><br><span class="line">    if (kernel_string($entry-&gt;d_parent-&gt;d_name-&gt;name) != @2) next</span><br><span class="line">    if (kernel_string($entry-&gt;d_parent-&gt;d_parent-&gt;d_name-&gt;name) != @1) next</span><br><span class="line"></span><br><span class="line">    comm = execname()</span><br><span class="line">    id = pid()</span><br><span class="line">    hits[comm]++</span><br><span class="line">    bucket[comm]++</span><br><span class="line">    if (!([comm,id] in observed)) {</span><br><span class="line">        observed[comm,id] = 1</span><br><span class="line">        npids[comm]++</span><br><span class="line">    }</span><br><span class="line">    if (hits[comm] &lt;= 3)</span><br><span class="line">        printf("pid=%d comm=%s name=%s\n", id, comm,</span><br><span class="line">               kernel_string($entry-&gt;d_name-&gt;name))</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">probe timer.s(10) {</span><br><span class="line">    seconds += 10</span><br><span class="line">    foreach (c in bucket- limit 5)</span><br><span class="line">        printf("t=%ds comm=%s events/10s=%d\n", seconds, c, bucket[c])</span><br><span class="line">    delete bucket</span><br><span class="line">    if (seconds &gt;= 120) exit()</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">probe end {</span><br><span class="line">    foreach (c in hits- limit 10)</span><br><span class="line">        printf("%s events=%d pids=%d events/pid=%d\n",</span><br><span class="line">               c, hits[c], npids[c], hits[c]/npids[c])</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">stap <span class="attr">-p2</span> dcache-who.stp pki nssdb</span><br><span class="line">stap <span class="attr">-t</span> dcache-who.stp pki nssdb</span><br></pre></td></tr></tbody></table></figure>
+
+<p>把样本、时间桶和汇总放在一起读（下面另举一个低频例子说明周期，和第一轮的演算表不是同一组数据，省略了空桶）：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">pid=24103 comm=curl name=._dOeSnotExist_-869749107.db</span><br><span class="line">pid=24103 comm=curl name=._dOeSnotExist_-869749108.db</span><br><span class="line">pid=24103 comm=curl name=._dOeSnotExist_-869749109.db</span><br><span class="line">t=10s comm=curl events/10s=120</span><br><span class="line">t=40s comm=curl events/10s=120</span><br><span class="line">t=70s comm=curl events/10s=120</span><br><span class="line">t=100s comm=curl events/10s=120</span><br><span class="line">curl events=480 pids=4 events/pid=120</span><br></pre></td></tr></tbody></table></figure>
+
+<p>到这里，<code>curl</code> 才第一次露面。更值得看的是，同一个 PID 下面，文件名末尾的数字在变。反复问一万遍「小明在不在」，门卫可以翻同一页登记簿；每次换一个名字问，他就得不停地翻新页了。</p>
+<h2 id="来得最多的，留下的也最多吗？"><a href="#来得最多的，留下的也最多吗？" class="headerlink" title="来得最多的，留下的也最多吗？"></a>来得最多的，留下的也最多吗？</h2><p>别急着把两张榜单的第一名连起来。假如 curl 查完就释放，同目录下另一个程序每次只留几个，日子一长，账很可能是后者欠的。</p>
+<p>把第一轮脚本另存一份，在 <code>dir = sprintf(...)</code> 结束后、<code>owner[addr] = dir</code> 之前插入两行：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">if (dir != "pki/nssdb") next</span><br><span class="line">dir = sprintf("%s:%s", dir, execname())</span><br></pre></td></tr></tbody></table></figure>
+
+<p>按上面的低频例子，10 秒一轮很容易刚好错过探测。把 <code>elapsed == 10</code>、<code>elapsed == 60</code> 分别改成 <code>elapsed == 90</code>、<code>elapsed == 150</code>，覆盖三个周期，再留一分钟销账。若目标目录流量确实很低，可以去掉 <code>if (randint(32) != 0) next</code>，代价是每个负向事件都要读目录名。先估算容量，别让 8,192 个地址槽先满了。</p>
+<p>这次看 <code>pki/nssdb:curl</code> 那一行的 <code>kept</code>。即使最后是内核回收线程调用 <code>d_free()</code>，它也是按地址从 <strong>入表时记下的进程</strong> 那一栏扣掉的。要是换成在 <code>d_free()</code> 里再读一次 <code>execname()</code>，很容易变成 curl 只管借、<code>kswapd</code> 拼命还，两边的账永远对不上。</p>
+<h2 id="再去用户态核对文件名"><a href="#再去用户态核对文件名" class="headerlink" title="再去用户态核对文件名"></a>再去用户态核对文件名</h2><p><code>comm</code> 只是任务短名，<code>pki/nssdb</code> 也还不是绝对路径。找一台同环境机器，用实际探测的地址和同一份二进制做一次对照。下面的域名只作占位，老系统可能连现在的公网 TLS 都握不上手。</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">curl <span class="attr">-V</span></span><br><span class="line">rpm <span class="attr">-q</span> curl libcurl nss nss-softokn</span><br><span class="line"><span class="built_in">umask</span> 077</span><br><span class="line">trace=$(<span class="built_in">mktemp</span>)</span><br><span class="line">strace <span class="attr">-f</span> <span class="attr">-e</span> trace=file <span class="attr">-o</span> <span class="string">"<span class="variable">$trace</span>"</span> curl <span class="attr">-sS</span> <span class="attr">-o</span> /dev/null https://example.com/</span><br><span class="line">grep <span class="attr">-F</span> <span class="string">'/etc/pki/nssdb/._dOeSnotExist_'</span> <span class="string">"<span class="variable">$trace</span>"</span> | grep <span class="string">'ENOENT'</span> | sed <span class="attr">-n</span> <span class="string">'1,5p'</span></span><br><span class="line">awk <span class="attr">-F</span><span class="string">'"'</span> <span class="string">'/ENOENT/ &amp;&amp; $2 ~ /^\/etc\/pki\/nssdb\/\._dOeSnotExist_/ {</span></span><br><span class="line"><span class="string">    calls++; if (!seen[$2]++) names++</span></span><br><span class="line"><span class="string">} END {printf "ENOENT=%d distinct_names=%d\n", calls, names}'</span> <span class="string">"<span class="variable">$trace</span>"</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>这里要对上三件事：<code>curl -V</code> 显示走 NSS；<code>strace</code> 里出现 <code>/etc/pki/nssdb/</code> 下同样的名字，返回 <code>ENOENT</code>；去重后的名字也很多。最好再在新进程里跑一次，比较两轮名字有没有重复。若两轮都只在问同一个文件，光看失败次数可解释不了持续增长。</p>
+<p>这台机器的线索落在旧版 curl 使用的 NSS 探测路径上。别凭 CentOS 版本猜 TLS 后端，也别把一次 <code>ENOENT</code> 等同于新增一个 dentry。前者是用户态看到的查找结果，后者得回到内核探针上数。</p>
+<h1 id="0x03-curl-都跑完了，去哪儿找它爹？"><a href="#0x03-curl-都跑完了，去哪儿找它爹？" class="headerlink" title="0x03. curl 都跑完了，去哪儿找它爹？"></a>0x03. curl 都跑完了，去哪儿找它爹？</h1><p>上面四个桶间隔约 30 秒。人手再稳，也很难每隔半分钟准点想起来敲一次 <code>curl</code>。定时任务、业务脚本、监控探测都有可能。至于究竟是谁，<code>ps -ef | grep curl</code> 大概最擅长告诉我刚才是谁执行了 <code>grep</code>。</p>
+<p>既然第二轮已经能在它干活的时候逮住它，干脆就在那一刻顺着父进程往上找。这里借用了 SystemTap 官方 <span class="exturl" data-url="aHR0cHM6Ly9zb3VyY2V3YXJlLm9yZy9zeXN0ZW10YXAvZXhhbXBsZXMvcHJvY2Vzcy9wc3RyYWNlX2V4ZWMuc3Rw">pstrace_exec.stp<i class="fa fa-external-link-alt"></i></span> 的思路，但把抓取点从 <code>exec</code> 挪到了命中可疑目录的那次 <code>d_rehash</code>。这样，旁边有人手动跑了个毫不相干的 <code>curl</code>，就不会混进来。</p>
+<p><code>dcache-parent.stp</code>：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">global reported[1024], chains</span><br><span class="line"></span><br><span class="line">probe kernel.function("d_rehash").call {</span><br><span class="line">    if (execname() != @1 || $entry-&gt;d_inode != 0) next</span><br><span class="line">    if (kernel_string($entry-&gt;d_parent-&gt;d_name-&gt;name) != @3) next</span><br><span class="line">    if (kernel_string($entry-&gt;d_parent-&gt;d_parent-&gt;d_name-&gt;name) != @2) next</span><br><span class="line">    id = pid()</span><br><span class="line">    if (id in reported) next</span><br><span class="line">    reported[id] = 1</span><br><span class="line">    printf("time=%d pid=%d ppid=%d name=%s\n%s\n",</span><br><span class="line">           gettimeofday_s(), id, ppid(), kernel_string($entry-&gt;d_name-&gt;name),</span><br><span class="line">           pstrace(task_current()))</span><br><span class="line">    chains++</span><br><span class="line">    if (chains &gt;= 10) exit()</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">probe timer.s(180) { exit() }</span><br></pre></td></tr></tbody></table></figure>
+
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">stap <span class="attr">-p2</span> dcache-parent.stp curl pki nssdb</span><br><span class="line">stap <span class="attr">-t</span> dcache-parent.stp curl pki nssdb</span><br></pre></td></tr></tbody></table></figure>
+
+<p>这次别再自己跑 <code>curl</code> 了，等它自己来。把 <code>pstrace()</code> 的输出按父到子的方向整理一下，关注连续几次命中有没有共同的祖先：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">zabbix_agentd(1832) -&gt; sh(24102) -&gt; curl(24103)</span><br><span class="line">zabbix_agentd(1832) -&gt; sh(24218) -&gt; curl(24219)</span><br><span class="line">zabbix_agentd(1832) -&gt; sh(24310) -&gt; curl(24311)</span><br></pre></td></tr></tbody></table></figure>
+
+<p>只看 <code>ppid()</code>，答案是 <code>sh</code>。好一个正确而且没什么用的答案。再往上走一层，终于看到了 <code>zabbix_agentd</code>。有时 Shell 会直接 <code>exec</code> 最后一条命令，中间那层也可能消失。</p>
+<p>老版本 SystemTap 未必带 <code>pstrace</code>。如果只有这个函数解析失败，先用 <code>printf("pid=%d ppid=%d\n", id, ppid())</code> 替换整条打印语句，再在同版本测试机上用 <code>strace -f -e trace=process -p 持久父进程PID</code> 核对下一轮 <code>fork/execve</code>。别指望一个已经退出的短命 Shell 还在 <code>/proc</code> 里等你；必要时从候选常驻服务的工作进程跟起。<code>execve</code> 参数可能含凭据，不要把原始日志贴到工单里。</p>
+<p>还差最后一步。进程树只能证明谁启动了谁，没说是哪个监控项。顺着上面拿到的 Agent 工作进程，确认实际加载的配置，沿 <code>Include</code> 找到对应的 <code>UserParameter</code> 和脚本：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># PID 和配置路径按现场替换，别照抄示例里的数字</span></span><br><span class="line">ps <span class="attr">-o</span> pid,ppid,args <span class="attr">-p</span> 1832</span><br><span class="line">grep <span class="attr">-nE</span> <span class="string">'^[[:space:]]*(Include|UserParameter)='</span> /etc/zabbix/zabbix_agentd.conf</span><br></pre></td></tr></tbody></table></figure>
+
+<p>把脚本里的 curl 路径、目标地址和 Zabbix 端的采集间隔对上。经批准后只暂停这个检查项，保留 Agent 和其他监控，跨过几个采集周期再恢复。看第二轮对应的桶是否跟着消失、重现，再看第一轮的留存量和整机增长斜率。停掉整个 Agent，动静很大，反而说不清是哪一项。</p>
+<h1 id="0x04-找到调用方，还得算算它有没有这个本事"><a href="#0x04-找到调用方，还得算算它有没有这个本事" class="headerlink" title="0x04. 找到调用方，还得算算它有没有这个本事"></a>0x04. 找到调用方，还得算算它有没有这个本事</h1><p>前面的示例有个坑。假设每 30 秒启动一次，每次 120 个入表事件，就算每个都对应一个全新的对象，而且一个也没回收，一天也只有：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">86400 / 30 × 120 = 345600 个</span><br><span class="line">345600 × 192 / 1024 / 1024 ≈ 63.3 MiB</span><br></pre></td></tr></tbody></table></figure>
+
+<p>要是监控说一天涨了十几个 GiB，这组数据就交不了差。得回去查并发检查项、其他目录、漏掉的探针路径，或者干脆承认还有另一笔内存没算。<strong>抓到一条真实的调用链，不等于它就能解释整台机器的涨幅。</strong></p>
+<p>这次追到的链路是：Zabbix Agent 周期性拉起 curl 做 HTTPS 探测，旧 NSS 路径反复查询变化的文件名，内核缓存了大量「没有这个文件」的结果。curl 退出时，自己的地址空间早就还给了系统。这些查询结果归 VFS 管，不归 curl 管。</p>
+<p>当时的处理是单独准备一份使用 OpenSSL 后端的 curl，让探测脚本改用它的绝对路径。静态链接是老环境里部署依赖的一种办法，真正要对照的是换掉那条 NSS 路径后，同样的请求还会不会制造这批名字。没必要为了一个监控项把系统的 <code>/usr/bin/curl</code> 换掉。</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">/usr/bin/curl <span class="attr">-V</span></span><br><span class="line">/opt/curl/bin/curl <span class="attr">-V</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>用 Agent 实际运行的用户、相同的 URL、证书校验和超时配置，分别跑新旧命令。先确认检查项还能正常拿到结果，再复查 <code>strace</code>、每个采集周期的入表事件和同长度窗口里的 dentry 增量。否则把 HTTPS 弄坏了，曲线一样能变平，监控还得再报一次警。</p>
+<p>换掉探测用的 curl 后，原来跟着检查周期持续上涨的现象消失了。至于已经缓存的目录项，内核有自己的回收节奏。验收看斜率，不要求旧账当场清零。</p>
+<p>回头看，开头按下的那个 <code>M</code> 其实没排错。我要找的进程每次只来一小会儿，走之前还很有礼貌地把自己的东西都带走了。留下的是门卫那本越写越厚的「查无此人」。</p>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
+<li><span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL3RvcnZhbGRzL2xpbnV4L2Jsb2IvdjIuNi4xOC9mcy9kY2FjaGUuYw==">Linux 2.6.18：dcache.c<i class="fa fa-external-link-alt"></i></span>、<span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL3RvcnZhbGRzL2xpbnV4L2Jsb2IvdjIuNi4xOC9pbmNsdWRlL2xpbnV4L2RjYWNoZS5o">dcache.h<i class="fa fa-external-link-alt"></i></span>、<span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL3RvcnZhbGRzL2xpbnV4L2Jsb2IvdjIuNi4xOC9mcy9leHQzL25hbWVpLmM=">ext3/namei.c<i class="fa fa-external-link-alt"></i></span></li>
+<li><span class="exturl" data-url="aHR0cHM6Ly9zb3VyY2V3YXJlLm9yZy9zeXN0ZW10YXAvZXhhbXBsZXMva2V5d29yZC1pbmRleC5odG1s">SystemTap 官方示例索引<i class="fa fa-external-link-alt"></i></span>、<span class="exturl" data-url="aHR0cHM6Ly9zb3VyY2V3YXJlLm9yZy9zeXN0ZW10YXAvdGFwc2V0cy9BUEktcHN0cmFjZS5odG1s">pstrace<i class="fa fa-external-link-alt"></i></span>、<span class="exturl" data-url="aHR0cHM6Ly9zb3VyY2V3YXJlLm9yZy9zeXN0ZW10YXAvdGFwc2V0cy9BUEktcmFuZGludC5odG1s">randint<i class="fa fa-external-link-alt"></i></span></li>
+<li><span class="exturl" data-url="aHR0cHM6Ly9kZXZlbG9wZXIuYWxpeXVuLmNvbS9hcnRpY2xlLzEzMTg3MA==">fenghui.zfh：使用 SystemTap 分析 dentry SLAB 占用过高问题<i class="fa fa-external-link-alt"></i></span>。本文的文件名示例取自该案例。原作者分析的是 2.6.32 主机，不能用那台机器的对象数反推本机增长速度。</li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>Deconf
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://deconf.xyz/2023/07/28/systemtap-memory-leak/" title="进程都退出了，内存怎么还在涨？用 SystemTap 追一笔内核的旧账">https://deconf.xyz/2023/07/28/systemtap-memory-leak/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <span class="exturl" data-url="aHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LW5jLW5kLzQuMC9kZWVkLnpo"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-ND</span> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Linux/" rel="tag"># Linux</a>
+              <a href="/tags/SystemTap/" rel="tag"># SystemTap</a>
+              <a href="/tags/curl/" rel="tag"># curl</a>
+              <a href="/tags/Zabbix/" rel="tag"># Zabbix</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2023/06/21/windows11-pppoe-disconnect/" rel="prev" title="windows11-pppoe-disconnect">
+                  <i class="fa fa-angle-left"></i> windows11-pppoe-disconnect
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2023/11/16/zabbix-dingdingtalk-bot/" rel="next" title="zabbix-dingdingtalk-bot">
+                  zabbix-dingdingtalk-bot <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    
+  <div class="comments" id="disqus_thread">
+    <noscript>Please enable JavaScript to view the comments powered by Disqus.</noscript>
+  </div>
+  
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2019 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="user"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Deconf</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">24k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">1:27</span>
+  </span>
+</div>
+  <div class="powered-by">由 <span class="exturl" data-url="aHR0cHM6Ly9oZXhvLmlv">Hexo</span> & <span class="exturl" data-url="aHR0cHM6Ly90aGVtZS1uZXh0LmpzLm9yZw==">NexT.Gemini</span> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+  <span class="exturl github-corner" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmY=" title="在 GitHub 上关注我" aria-label="在 GitHub 上关注我"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></span>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="disqus" type="application/json">{"enable":true,"shortname":"de-conf","count":false,"i18n":{"disqus":"disqus"}}</script>
+<script src="/js/third-party/comments/disqus.js" defer></script>
+
+</body>
+</html>

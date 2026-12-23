@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+  <link rel="preload" href="/css/main.css" as="style">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="apple-touch-icon" sizes="180x180" href="/image/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/image/mstile-150x150.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/image/favicon-16x16.png">
+  <link rel="mask-icon" href="/image/safari-pinned-tab.svg" color="#222">
+  <link rel="manifest" href="/image/android-chrome-192x192.png">
+  <meta name="google-site-verification" content="-qqAfP7661k-hcnJh2o1OiPyeopQZ54gRCAj-ZGqwhI">
+  <meta name="baidu-site-verification" content="mkLR55qTL0">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.css" integrity="sha256-mdaMxrItEW6hMIVJJNPKuX0B7KCSJQVEv3mVY4N2we4=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/themes/blue/pace-theme-minimal.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/pace.min.js" integrity="sha256-gqd7YTjg/BtfqWSwsJOvndl0Bxc8gFImLEkXQT8+qj0=" crossorigin="anonymous" defer></script>
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"deconf.xyz","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":true,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":true,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="Nftables 防火墙端口策略服务器上搭建了KMS激活服务器，但是由于国外版权保护和DMCA 限制，我需要限制国外ip访问我的服务器1688 端口，网上大部分关于这方面问题的教程采取了ipset + iptables 的解决方案，暂无nftables解决方案，所以写一篇供大家参考。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="nftables-port-policy">
+<meta property="og:url" content="https://deconf.xyz/2022/06/27/nftables-port-policy/index.html">
+<meta property="og:site_name" content="尘埃">
+<meta property="og:description" content="Nftables 防火墙端口策略服务器上搭建了KMS激活服务器，但是由于国外版权保护和DMCA 限制，我需要限制国外ip访问我的服务器1688 端口，网上大部分关于这方面问题的教程采取了ipset + iptables 的解决方案，暂无nftables解决方案，所以写一篇供大家参考。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://deconf.xyz/2022/06/27/nftables-port-policy/result.png">
+<meta property="article:published_time" content="2022-06-27T05:21:46.000Z">
+<meta property="article:modified_time" content="2022-06-27T05:21:46.000Z">
+<meta property="article:author" content="Deconf">
+<meta property="article:tag" content="Linux,firewall,nftables">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://deconf.xyz/2022/06/27/nftables-port-policy/result.png">
+
+
+<link rel="canonical" href="https://deconf.xyz/2022/06/27/nftables-port-policy/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://deconf.xyz/2022/06/27/nftables-port-policy/","path":"2022/06/27/nftables-port-policy/","title":"nftables-port-policy"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>nftables-port-policy | 尘埃</title>
+  
+
+
+
+  <script data-pjax defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{&quot;token&quot;: &quot;0091eed29aa44b9d974ccac11231cd72&quot;}'></script>
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/next-theme-pjax/0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.umd.js" integrity="sha256-QnJV4HT5r8i89ovZGRD86iynZqHerEbT2xt69vDM36I=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+  <script src="/js/third-party/pace.js" defer></script>
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+<link rel="alternate" href="/atom.xml" title="尘埃" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">尘埃</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">一万年太久  <br> 只争朝夕</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-服务"><a href="/service/" rel="section"><i class="fa fa-server fa-fw"></i>服务</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-sitemap"><a href="/sitemap.xml" rel="section"><i class="fa fa-sitemap fa-fw"></i>站点地图</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#Nftables-%E9%98%B2%E7%81%AB%E5%A2%99%E7%AB%AF%E5%8F%A3%E7%AD%96%E7%95%A5"><span class="nav-number">1.</span> <span class="nav-text">Nftables 防火墙端口策略</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%8E%B7%E5%8F%96nft-geoip-%E8%84%9A%E6%9C%AC"><span class="nav-number">2.</span> <span class="nav-text">获取nft_geoip 脚本</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%9E%84%E5%BB%BA%E5%AE%9A%E6%97%B6%E6%9B%B4%E6%96%B0%E8%84%9A%E6%9C%AC"><span class="nav-number">3.</span> <span class="nav-text">构建定时更新脚本</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E9%85%8D%E7%BD%AE"><span class="nav-number">4.</span> <span class="nav-text">参考配置</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%95%88%E6%9E%9C%E5%B1%95%E7%A4%BA"><span class="nav-number">5.</span> <span class="nav-text">效果展示</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E9%94%99%E8%AF%AF%E7%A4%BA%E4%BE%8B%EF%BC%9A"><span class="nav-number">6.</span> <span class="nav-text">错误示例：</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#F-A"><span class="nav-number">7.</span> <span class="nav-text">F &amp; A:</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Deconf"
+      src="/image/android-chrome-512x512.png">
+  <p class="site-author-name" itemprop="name">Deconf</p>
+  <div class="site-description" itemprop="description">个人笔记</div>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmY=" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;de-conf"><i class="fab fa-github fa-fw"></i>GitHub</span>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:mail@deconf.xyz" title="E-Mail → mailto:mail@deconf.xyz" rel="noopener me"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+      <span class="links-of-author-item">
+        <span class="exturl" data-url="aHR0cHM6Ly90Lm1lL2RlX2NvbmY=" title="Telegram → https:&#x2F;&#x2F;t.me&#x2F;de_conf"><i class="fab fa-telegram fa-fw"></i>Telegram</span>
+      </span>
+      <span class="links-of-author-item">
+        <a href="/atom.xml" title="RSS → &#x2F;atom.xml" rel="noopener me"><i class="fa fa-rss fa-fw"></i>RSS</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <span class="exturl cc-opacity" data-url="aHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LW5jLW5kLzQuMC9kZWVkLnpo"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_nd.svg" alt="Creative Commons"></span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://deconf.xyz/2022/06/27/nftables-port-policy/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/image/android-chrome-512x512.png">
+      <meta itemprop="name" content="Deconf">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="尘埃">
+      <meta itemprop="description" content="个人笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="nftables-port-policy | 尘埃">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          nftables-port-policy
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2022-06-27 13:21:46" itemprop="dateCreated datePublished" datetime="2022-06-27T13:21:46+08:00">2022-06-27</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Linux/" itemprop="url" rel="index"><span itemprop="name">Linux</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>842</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>3 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1 id="Nftables-防火墙端口策略"><a href="#Nftables-防火墙端口策略" class="headerlink" title="Nftables 防火墙端口策略"></a>Nftables 防火墙端口策略</h1><p>服务器上搭建了KMS激活服务器，但是由于国外版权保护和DMCA 限制，我需要限制国外ip访问我的服务器1688 端口，网上大部分关于这方面问题的教程采取了ipset + iptables 的解决方案，暂无nftables解决方案，所以写一篇供大家参考。</p>
+<span id="more"></span>
+
+<h1 id="获取nft-geoip-脚本"><a href="#获取nft-geoip-脚本" class="headerlink" title="获取nft_geoip 脚本"></a>获取nft_geoip 脚本</h1><p>来源:  <span class="exturl" data-url="aHR0cHM6Ly93aWtpLm5mdGFibGVzLm9yZy93aWtpLW5mdGFibGVzL2luZGV4LnBocC9HZW9JUF9tYXRjaGluZw==">https://wiki.nftables.org/wiki-nftables/index.php/GeoIP_matching<i class="fa fa-external-link-alt"></i></span></p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># mkdir /opt/script/nft-geoip</span></span><br><span class="line"><span class="comment"># git clone https://github.com/pvxe/nftables-geoip.git /opt/script/nft-geoip </span></span><br><span class="line"><span class="comment"># mkdir -p /etc/nft.d</span></span><br></pre></td></tr></tbody></table></figure>
+
+<h1 id="构建定时更新脚本"><a href="#构建定时更新脚本" class="headerlink" title="构建定时更新脚本"></a>构建定时更新脚本</h1><figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"># sudo vim  /etc/systemd/system/nft-geoip.service</span><br></pre></td></tr></tbody></table></figure>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">[Unit]</span><br><span class="line">Description=Nftables GeoIP </span><br><span class="line"></span><br><span class="line">[Service]</span><br><span class="line">User=root</span><br><span class="line">Type=oneshot</span><br><span class="line">ExecStart=/usr/bin/python3 /opt/script/nft-geoip/nft_geoip.py  --file-location /opt/script/nft-geoip/location.csv  -d -o /etc/nft.d/</span><br><span class="line">ExecStartPost= /usr/sbin/nft -f /etc/nftables.conf</span><br></pre></td></tr></tbody></table></figure>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"># sudo vim /etc/systemd/system/nft-geoip.timer</span><br></pre></td></tr></tbody></table></figure>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">[Unit]</span><br><span class="line">Description=Every Friday AM 3:00 renewal of  nftables geoip</span><br><span class="line"></span><br><span class="line">[Timer]</span><br><span class="line">OnCalendar=Fri *-*-* 03:00:00</span><br><span class="line">RandomizedDelaySec=1h</span><br><span class="line">Persistent=true</span><br><span class="line"></span><br><span class="line">[Install]</span><br><span class="line">WantedBy=timers.target</span><br></pre></td></tr></tbody></table></figure>
+<h1 id="参考配置"><a href="#参考配置" class="headerlink" title="参考配置"></a>参考配置</h1><p>nftables 引用geoip区域文件做区域限制<br>给出我的 inet filter  input 示例以供参考： </p>
+<div class="note info"><p>载入文件较大，需要超过 300M 的可用内存空间！！！</p>
+</div>
+
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br></pre></td><td class="code"><pre><span class="line">#!/usr/sbin/nft -f</span><br><span class="line"># vim:set ts=2 sw=2 et:</span><br><span class="line"></span><br><span class="line"># IPv4/IPv6 Simple &amp; Safe firewall ruleset.</span><br><span class="line"># More examples in /usr/share/nftables/ and /usr /share/doc/nftables/examples/.</span><br><span class="line"></span><br><span class="line"># A simple firewall</span><br><span class="line"></span><br><span class="line">flush ruleset</span><br><span class="line"></span><br><span class="line">table inet filter {</span><br><span class="line">include "/etc/nft.d/geoip-def-all.nft"</span><br><span class="line">include "/etc/nft.d/geoip-ipv4.nft"</span><br><span class="line">include "/etc/nft.d/geoip-ipv6.nft"</span><br><span class="line">    chain input {</span><br><span class="line">        type filter hook input priority 0; policy drop;</span><br><span class="line"></span><br><span class="line">        # insert geoip map</span><br><span class="line">        meta mark set ip saddr map @geoip4</span><br><span class="line">        meta mark set ip6 saddr map @geoip6</span><br><span class="line"></span><br><span class="line">        # established/related connections</span><br><span class="line">        ct state established,related accept</span><br><span class="line"></span><br><span class="line">        # invalid connections</span><br><span class="line">        # ct state invalid drop</span><br><span class="line"></span><br><span class="line">        # loopback interface</span><br><span class="line">        iif lo accept</span><br><span class="line"></span><br><span class="line">        # ICMP &amp; IGMP</span><br><span class="line">        ip6 nexthdr icmpv6 icmpv6 type { destination-unreachable, packet-too-big, time-exceeded, parameter-problem, mld-listener-query, mld-listener-report, mld-listener-reduction, nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert, ind-neighbor-solicit, ind-neighbor-advert, mld2-listener-report } accept</span><br><span class="line">        ip protocol icmp icmp type { destination-unreachable, router-solicitation, router-advertisement, time-exceeded, parameter-problem } accept</span><br><span class="line">        ip protocol igmp accept</span><br><span class="line">        ip protocol icmp accept</span><br><span class="line"></span><br><span class="line">        # SSH (port 22)</span><br><span class="line">        # recommend nftables geoip zones limit </span><br><span class="line">        meta mark $CN tcp dport ssh log prefix "cn-zones-ssh-accept" counter packets 0 bytes 0 accept </span><br><span class="line"></span><br><span class="line">        # HTTP (ports 80 &amp; 443)</span><br><span class="line">        tcp dport { http, https }  accept </span><br><span class="line">        # vlmcsd -- Windows Key Management Services</span><br><span class="line">        # recommend nftables geoip zones limit </span><br><span class="line">        meta mark $CN tcp dport 1688  log prefix "cn-zones-kms-accept" counter packets 0 bytes 0  accept </span><br><span class="line">        # count and drop any other traffic </span><br><span class="line">        counter packets 0 bytes 0 drop </span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h1 id="效果展示"><a href="#效果展示" class="headerlink" title="效果展示"></a>效果展示</h1><p>如图：</p>
+<p><img src="/2022/06/27/nftables-port-policy/result.png" loading="lazy"></p>
+<h1 id="错误示例："><a href="#错误示例：" class="headerlink" title="错误示例："></a>错误示例：</h1><p>网上有大量从apnic获取国内ip地址端的示例： </p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">cn_ipv4=$(curl http://ftp.apnic.net/stats/apnic/delegated-apnic-latest | awk -F '|' '/CN/&amp;&amp;/ipv4/ {print $4 "/" 32-log($5)/log(2)}' )  </span><br></pre></td></tr></tbody></table></figure>
+<p>错误示例： <del>cn_ipv6=$(curl <span class="exturl" data-url="aHR0cDovL2Z0cC5hcG5pYy5uZXQvc3RhdHMvYXBuaWMvZGVsZWdhdGVkLWFwbmljLWxhdGVzdA==">http://ftp.apnic.net/stats/apnic/delegated-apnic-latest<i class="fa fa-external-link-alt"></i></span> | awk -F ‘|’ ‘/CN/&amp;&amp;/ipv6/ {print $4 “/“ 32-log($5)/log(2)}’ )</del></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">cn_ipv6=$(curl http://ftp.apnic.net/stats/apnic/delegated-apnic-latest | awk -F '|' '/CN/&amp;&amp;/ipv6/ {print $4 "/" $5 }'  </span><br></pre></td></tr></tbody></table></figure>
+
+<p>ipv4 子网掩码可通过 32- 分配位数2的对数取余 获取，ipv6 掩码也这么算，明显是错误的,例如会算出这样一个奇怪的掩码：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">240a:6000::/27.415</span><br></pre></td></tr></tbody></table></figure>
+<p>可见，大部分都，没有思考ipv4 地址端计算方式，<br>ipv6 合适的地址段表示：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">apnic|CN|ipv6|2001:7fa:5::|48|20031106|assigned</span><br><span class="line">转换为：</span><br><span class="line">2001:7fa:5::-2001:7fa:5:ffff:ffff:ffff:ffff:ffff </span><br><span class="line">2001:7fa:5::/48 </span><br></pre></td></tr></tbody></table></figure>
+
+
+<h1 id="F-A"><a href="#F-A" class="headerlink" title="F &amp; A:"></a>F &amp; A:</h1><ul>
+<li>为何不使用iptables + ipset ？</li>
+</ul>
+<p>debian 12 自带的防火墙为nft,并且主流发行版新版本后端都采用了nft,这篇文章是学习nft用法。另外nft 可以省略ip6tables 规则的书写，直接使用inet表覆盖了ip和ip6.</p>
+<ul>
+<li>这个场景下nft 性能更好?</li>
+</ul>
+<p>性能比较见 <span class="exturl" data-url="aHR0cHM6Ly9kZXZlbG9wZXJzLnJlZGhhdC5jb20vYmxvZy8yMDE3LzA0LzExL2JlbmNobWFya2luZy1uZnRhYmxlcyNtYXRjaGluZ19hX2NvbWJpbmF0aW9uX29mX2FkZHJlc3NfYW5kX3BvcnQ=">redhat-benchmarking-nftables<i class="fa fa-external-link-alt"></i></span><br>可见iptables如果规则写的好，不要有太多的jump和goto,性能甚至比nftables略胜一筹</p>
+<ul>
+<li>iptables 如何实现？</li>
+</ul>
+<p>可以使用iptables + ipset 实现，你可以google搜索，相信相关blog很多。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>Deconf
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://deconf.xyz/2022/06/27/nftables-port-policy/" title="nftables-port-policy">https://deconf.xyz/2022/06/27/nftables-port-policy/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <span class="exturl" data-url="aHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LW5jLW5kLzQuMC9kZWVkLnpo"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-ND</span> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Linux-firewall-nftables/" rel="tag"># Linux,firewall,nftables</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2021/03/16/start-local-other-os-in-virtualbox/" rel="prev" title="Linux下 VirtualBox 启动本地磁盘上的其它系统">
+                  <i class="fa fa-angle-left"></i> Linux下 VirtualBox 启动本地磁盘上的其它系统
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2022/08/07/x710-network-adapter-unlocker/" rel="next" title="x710-network-adapter-unlocker (reproduced)">
+                  x710-network-adapter-unlocker (reproduced) <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    
+  <div class="comments" id="disqus_thread">
+    <noscript>Please enable JavaScript to view the comments powered by Disqus.</noscript>
+  </div>
+  
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2019 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="user"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Deconf</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">24k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">1:27</span>
+  </span>
+</div>
+  <div class="powered-by">由 <span class="exturl" data-url="aHR0cHM6Ly9oZXhvLmlv">Hexo</span> & <span class="exturl" data-url="aHR0cHM6Ly90aGVtZS1uZXh0LmpzLm9yZw==">NexT.Gemini</span> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+  <span class="exturl github-corner" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmY=" title="在 GitHub 上关注我" aria-label="在 GitHub 上关注我"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></span>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="disqus" type="application/json">{"enable":true,"shortname":"de-conf","count":false,"i18n":{"disqus":"disqus"}}</script>
+<script src="/js/third-party/comments/disqus.js" defer></script>
+
+</body>
+</html>

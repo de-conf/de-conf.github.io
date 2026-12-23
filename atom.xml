@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <author>
+    <name>Deconf</name>
+  </author>
+  <generator uri="https://hexo.io/">Hexo</generator>
+  <icon>https://deconf.xyz/image/favicon-32x32.png</icon>
+  <id>https://deconf.xyz/</id>
+  <link href="https://deconf.xyz/" rel="alternate"/>
+  <link href="https://deconf.xyz/atom.xml" rel="self"/>
+  <rights>All rights reserved 2026, Deconf</rights>
+  <subtitle>
+    <![CDATA[一万年太久  <br> 只争朝夕]]>
+  </subtitle>
+  <title>尘埃</title>
+  <updated>2026-12-23T03:32:09.000Z</updated>
+  <entry>
+    <author>
+      <name>Deconf</name>
+    </author>
+    <category term="工具" scheme="https://deconf.xyz/categories/%E5%B7%A5%E5%85%B7/"/>
+    <category term="tmux" scheme="https://deconf.xyz/tags/tmux/"/>
+    <category term="fzf" scheme="https://deconf.xyz/tags/fzf/"/>
+    <category term="pet" scheme="https://deconf.xyz/tags/pet/"/>
+    <category term="chezmoi" scheme="https://deconf.xyz/tags/chezmoi/"/>
+    <category term="terminal" scheme="https://deconf.xyz/tags/terminal/"/>
+    <id>https://deconf.xyz/2026/12/22/terminal_tips/</id>
+    <link href="https://deconf.xyz/2026/12/22/terminal_tips/"/>
+    <published>2026-12-22T01:52:04.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="我昨天明明敲过这条命令"><a href="#我昨天明明敲过这条命令" class="headerlink" title="我昨天明明敲过这条命令"></a>我昨天明明敲过这条命令</h1><p>「这个接口有点慢，能不能从服务器上 curl 一下？」</p>
+<p>能啊。</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">ssh 192.0.2.10</span><br><span class="line">curl https://example.com/</span><br></pre></td></tr></tbody></table></figure>
+
+<p>等了两秒，出来一屏 HTML。</p>
+<p>「确实有点慢。」</p>
+<p>「慢在哪儿？」</p>
+<p>……稍等，我找一下那条贼长的 <code>curl</code>。</p>]]>
+    </summary>
+    <title>我有特别的终端使用技巧</title>
+    <updated>2026-12-23T03:32:09.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Deconf</name>
+    </author>
+    <category term="latex" scheme="https://deconf.xyz/categories/latex/"/>
+    <category term="Latex,PDF,MD5" scheme="https://deconf.xyz/tags/Latex-PDF-MD5/"/>
+    <id>https://deconf.xyz/2025/09/23/cv-latex/</id>
+    <link href="https://deconf.xyz/2025/09/23/cv-latex/"/>
+    <published>2025-09-23T07:35:57.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="在-PDF-中嵌入自身的-MD5"><a href="#在-PDF-中嵌入自身的-MD5" class="headerlink" title="在 PDF 中嵌入自身的 MD5"></a>在 PDF 中嵌入自身的 MD5</h1><p>前段时间折腾了一下简历模板，顺手做了一个比较有意思的功能：<strong>生成出来的 PDF 末页会打印出它自身的 MD5 值，而且这个值与 <code>md5sum</code> 算出来的完全一致。</strong></p>
+<p>从直觉上看这是矛盾的：要先算出 PDF 的 MD5，再把 MD5 写进 PDF；写进去之后文件内容变了，MD5 也跟着变了。这就像“这是一个假命题”一样，是一个自指问题。</p>
+<p>正常情况下确实无解，但借助 MD5 碰撞（UniColl）可以构造出一种 <strong>hashquine</strong>：文件里预先放置很多“碰撞开关”，每一个开关无论选哪个分支，文件最终的 MD5 都相同；于是可以先用普通方式渲染文件、算出 MD5，再根据 MD5 的 32 位十六进制值去设置这些开关，让页面渲染出相同的数字，而 MD5 保持不变。</p>]]>
+    </summary>
+    <title>cv-latex</title>
+    <updated>2026-12-22T08:59:26.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Deconf</name>
+    </author>
+    <category term="SQL" scheme="https://deconf.xyz/categories/SQL/"/>
+    <category term="SQL,Postgres,Linux" scheme="https://deconf.xyz/tags/SQL-Postgres-Linux/"/>
+    <id>https://deconf.xyz/2025/03/21/postgres%20Space%20occupation%20problem/</id>
+    <link href="https://deconf.xyz/2025/03/21/postgres%20Space%20occupation%20problem/"/>
+    <published>2025-03-20T18:26:16.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="0x00-介绍"><a href="#0x00-介绍" class="headerlink" title="0x00. 介绍"></a>0x00. 介绍</h1><p>在使用 pg 数据库的时候，偶然发现数据库大小与实际数据表大小占比严重不匹配。起初以为是 <code>VACUUM</code> 没有回收空间，或者 TimescaleDB 压缩 chunk 的统计口径不一致，但把常见原因逐一排除之后，发现数据库目录在操作系统上确实占用了 490GB+，而 catalog 能统计到的表和索引只有 160GB 左右，中间相差 300GB+。</p>
+<p>这个问题比较少见，网上完整的排查过程不多，故记录一下从现象、原理到定位和清理的过程。</p>
+<p>环境信息：</p>
+<ul>
+<li>TimescaleDB 2.17.2（PostgreSQL 16.6）</li>
+<li>Docker 部署，容器内 Alpine Linux，宿主机 Ubuntu 24.04</li>
+<li>数据库：<code>zabbix</code></li>
+</ul>]]>
+    </summary>
+    <title>Postgres 数据库大小与数据表大小不匹配问题的解决办法</title>
+    <updated>2026-12-22T08:07:24.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Deconf</name>
+    </author>
+    <category term="Linux" scheme="https://deconf.xyz/categories/Linux/"/>
+    <category term="console,switch,linux" scheme="https://deconf.xyz/tags/console-switch-linux/"/>
+    <id>https://deconf.xyz/2023/11/16/linux-bluetooth-console/</id>
+    <link href="https://deconf.xyz/2023/11/16/linux-bluetooth-console/"/>
+    <published>2023-11-16T07:39:51.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="linux-下如何使用蓝牙console"><a href="#linux-下如何使用蓝牙console" class="headerlink" title="linux 下如何使用蓝牙console"></a>linux 下如何使用蓝牙console</h1><p>本文基于Arch linux.</p>]]>
+    </summary>
+    <title>linux-bluetooth-console</title>
+    <updated>2023-11-17T04:55:11.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Deconf</name>
+    </author>
+    <category term="Zabbix,bot" scheme="https://deconf.xyz/categories/Zabbix-bot/"/>
+    <category term="zabbix,bot" scheme="https://deconf.xyz/tags/zabbix-bot/"/>
+    <id>https://deconf.xyz/2023/11/16/zabbix-dingdingtalk-bot/</id>
+    <link href="https://deconf.xyz/2023/11/16/zabbix-dingdingtalk-bot/"/>
+    <published>2023-11-16T01:53:22.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="zabbix-对接钉钉企业内部机器人"><a href="#zabbix-对接钉钉企业内部机器人" class="headerlink" title="zabbix 对接钉钉企业内部机器人"></a>zabbix 对接钉钉企业内部机器人</h1><p>由于钉钉自定义机器人下线 <span class="exturl" data-url="aHR0cHM6Ly9vcGVuLmRpbmd0YWxrLmNvbS9kb2N1bWVudC9vcmdhcHAvd2ViaG9vay1ib3Qtb2ZmbGluZS1ub3RpY2U=">见此<i class="fa fa-external-link-alt"></i></span>.新同事需要无法再添加告警机器人,需要通过另一种方式实现钉钉机器人和zabbix告警对接.通过查阅,可以发现使用钉钉付费的企业内部机器人也可以进行告警通知.下文主要描述实现方式.</p>]]>
+    </summary>
+    <title>zabbix-dingdingtalk-bot</title>
+    <updated>2023-11-17T04:55:11.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Deconf</name>
+    </author>
+    <category term="Linux" scheme="https://deconf.xyz/categories/Linux/"/>
+    <category term="Linux" scheme="https://deconf.xyz/tags/Linux/"/>
+    <category term="SystemTap" scheme="https://deconf.xyz/tags/SystemTap/"/>
+    <category term="curl" scheme="https://deconf.xyz/tags/curl/"/>
+    <category term="Zabbix" scheme="https://deconf.xyz/tags/Zabbix/"/>
+    <id>https://deconf.xyz/2023/07/28/systemtap-memory-leak/</id>
+    <link href="https://deconf.xyz/2023/07/28/systemtap-memory-leak/"/>
+    <published>2023-07-28T07:37:05.000Z</published>
+    <summary>
+      <![CDATA[<p>一台 CentOS 5.6 的老机器，跑得越久，剩下的内存越少。</p>
+<p>这种时候我一般先打开 <code>top</code>，按一下大写的 <code>M</code>。运气好的话，排在第一位的进程能替我省下大半天工夫。</p>
+<p>这回排第一的那位看起来比我还无辜。往下翻了几屏，也没找到哪个进程的 RES 在跟着监控曲线往上爬。</p>
+<p>那就有意思了。内存总得记在谁的账上吧？</p>]]>
+    </summary>
+    <title>进程都退出了，内存怎么还在涨？用 SystemTap 追一笔内核的旧账</title>
+    <updated>2023-11-22T08:32:06.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Deconf</name>
+    </author>
+    <category term="Windows" scheme="https://deconf.xyz/categories/Windows/"/>
+    <id>https://deconf.xyz/2023/06/21/windows11-pppoe-disconnect/</id>
+    <link href="https://deconf.xyz/2023/06/21/windows11-pppoe-disconnect/"/>
+    <published>2023-06-21T08:31:25.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="win-11-系统pppoe-掉线"><a href="#win-11-系统pppoe-掉线" class="headerlink" title="win 11 系统pppoe 掉线"></a>win 11 系统pppoe 掉线</h1><p>win11 系统在内网进行pppoe拨号,拨号完成大概3-10秒后会立即断开连接. 在BRAS 看上看到是下线原因为 <code>User-request</code> ,尝试使用win10,linux,未出现相同故障,判断为系统因素.</p>]]>
+    </summary>
+    <title>windows11-pppoe-disconnect</title>
+    <updated>2023-11-17T04:55:11.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Deconf</name>
+    </author>
+    <category term="Linux,Network" scheme="https://deconf.xyz/categories/Linux-Network/"/>
+    <category term="Linux,Network,X710" scheme="https://deconf.xyz/tags/Linux-Network-X710/"/>
+    <id>https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/</id>
+    <link href="https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/"/>
+    <published>2022-08-07T06:20:58.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="X710-XL710-网卡-SFP-模块解锁"><a href="#X710-XL710-网卡-SFP-模块解锁" class="headerlink" title="X710/XL710 网卡 SFP+ 模块解锁"></a>X710/XL710 网卡 SFP+ 模块解锁</h1><h2 id="原理"><a href="#原理" class="headerlink" title="原理"></a>原理</h2><p>Intel X710/XL710 这类万兆网卡默认只允许使用 Intel 认证的 SFP+ 模块，插入第三方模块时驱动会报错并禁用收发：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">i40e 0000:04:00.1: Rx/Tx is disabled on this device because an unsupported SFP module type was detected.</span><br><span class="line"></span><br><span class="line">i40e 0000:04:00.1: Refer to the Intel(R) Ethernet Adapters and Devices User Guide for a list of supported modules.</span><br></pre></td></tr></tbody></table></figure>
+
+<p>根据 Intel 官方文档 <a href="332464_710_Series_Datasheet_v_4_1.pdf">X710/XXV710/XL710 Datasheet</a>，NVM 中有一个配置位控制是否开启 SFP 模块准入：</p>
+<p><img src="/2022/08/07/x710-network-adapter-unlocker/x710-datasheet-phy-misc-sfp.png" loading="lazy"></p>
+<p>所谓“解锁”，本质上就是把这个配置位清零。</p>]]>
+    </summary>
+    <title>x710-network-adapter-unlocker (reproduced)</title>
+    <updated>2026-12-22T08:48:23.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Deconf</name>
+    </author>
+    <category term="Linux" scheme="https://deconf.xyz/categories/Linux/"/>
+    <category term="Linux,firewall,nftables" scheme="https://deconf.xyz/tags/Linux-firewall-nftables/"/>
+    <id>https://deconf.xyz/2022/06/27/nftables-port-policy/</id>
+    <link href="https://deconf.xyz/2022/06/27/nftables-port-policy/"/>
+    <published>2022-06-27T05:21:46.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="Nftables-防火墙端口策略"><a href="#Nftables-防火墙端口策略" class="headerlink" title="Nftables 防火墙端口策略"></a>Nftables 防火墙端口策略</h1><p>服务器上搭建了KMS激活服务器，但是由于国外版权保护和DMCA 限制，我需要限制国外ip访问我的服务器1688 端口，网上大部分关于这方面问题的教程采取了ipset + iptables 的解决方案，暂无nftables解决方案，所以写一篇供大家参考。</p>]]>
+    </summary>
+    <title>nftables-port-policy</title>
+    <updated>2022-06-27T05:21:46.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Deconf</name>
+    </author>
+    <category term="虚拟机，Linux" scheme="https://deconf.xyz/categories/%E8%99%9A%E6%8B%9F%E6%9C%BA%EF%BC%8CLinux/"/>
+    <category term="虚拟化，VirtualBox" scheme="https://deconf.xyz/tags/%E8%99%9A%E6%8B%9F%E5%8C%96%EF%BC%8CVirtualBox/"/>
+    <id>https://deconf.xyz/2021/03/16/start-local-other-os-in-virtualbox/</id>
+    <link href="https://deconf.xyz/2021/03/16/start-local-other-os-in-virtualbox/"/>
+    <published>2021-03-16T14:30:00.000Z</published>
+    <summary>
+      <![CDATA[<hr>
+<h1 id="使用-VirtualBox-启动本地磁盘上的其它系统"><a href="#使用-VirtualBox-启动本地磁盘上的其它系统" class="headerlink" title="使用 VirtualBox 启动本地磁盘上的其它系统"></a>使用 VirtualBox 启动本地磁盘上的其它系统</h1>]]>
+    </summary>
+    <title>Linux下 VirtualBox 启动本地磁盘上的其它系统</title>
+    <updated>2021-03-16T14:30:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Deconf</name>
+    </author>
+    <category term="Linux" scheme="https://deconf.xyz/categories/Linux/"/>
+    <id>https://deconf.xyz/2019/09/06/dd-aliyun/</id>
+    <link href="https://deconf.xyz/2019/09/06/dd-aliyun/"/>
+    <published>2019-09-06T12:54:42.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="前记"><a href="#前记" class="headerlink" title="前记"></a>前记</h1><p>一直在想入手一台国内服务器,做流量中继<br>9月3日,阿里云活动好像有漏洞,免费拿到了200元的免门槛代金券,果断入手一台</p>]]>
+    </summary>
+    <title>阿里云安装Arch Linux</title>
+    <updated>2019-09-06T12:54:42.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Deconf</name>
+    </author>
+    <category term="Linux" scheme="https://deconf.xyz/categories/Linux/"/>
+    <category term="openwrt,linux" scheme="https://deconf.xyz/tags/openwrt-linux/"/>
+    <id>https://deconf.xyz/2019/04/13/openwrt-dogcom/</id>
+    <link href="https://deconf.xyz/2019/04/13/openwrt-dogcom/"/>
+    <published>2019-04-12T16:24:28.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="0x00-简介"><a href="#0x00-简介" class="headerlink" title="0x00. 简介:"></a>0x00. 简介:</h1><ol>
+<li>这是针对我校(西安石油)路由器认证给出的解决方案(包括ipv6 认证)</li>
+</ol>]]>
+    </summary>
+    <title>如何构建路由drcom认证</title>
+    <updated>2019-04-12T16:24:28.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Deconf</name>
+    </author>
+    <category term="hexo blog" scheme="https://deconf.xyz/categories/hexo-blog/"/>
+    <category term="blog" scheme="https://deconf.xyz/tags/blog/"/>
+    <id>https://deconf.xyz/2019/02/25/rebuild/</id>
+    <link href="https://deconf.xyz/2019/02/25/rebuild/"/>
+    <published>2019-02-25T15:30:14.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="从头开始"><a href="#从头开始" class="headerlink" title="从头开始"></a>从头开始</h1><p>非常悲催,由于一次误操作,导致了我的Blog源文件丢失.然后由于本人懒散 <span class="github-emoji"><span>😀</span><img src="https://github.githubassets.com/images/icons/emoji/unicode/1f600.png?v8" aria-hidden="true" onerror="this.parent.classList.add('github-emoji-fallback')"></span> ,一直拖到现在才重建Blog. </p>]]>
+    </summary>
+    <title>Rebuild Blog</title>
+    <updated>2019-02-25T15:30:14.000Z</updated>
+  </entry>
+</feed>

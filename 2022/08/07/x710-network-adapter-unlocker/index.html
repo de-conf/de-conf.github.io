@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+  <link rel="preload" href="/css/main.css" as="style">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="apple-touch-icon" sizes="180x180" href="/image/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/image/mstile-150x150.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/image/favicon-16x16.png">
+  <link rel="mask-icon" href="/image/safari-pinned-tab.svg" color="#222">
+  <link rel="manifest" href="/image/android-chrome-192x192.png">
+  <meta name="google-site-verification" content="-qqAfP7661k-hcnJh2o1OiPyeopQZ54gRCAj-ZGqwhI">
+  <meta name="baidu-site-verification" content="mkLR55qTL0">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.css" integrity="sha256-mdaMxrItEW6hMIVJJNPKuX0B7KCSJQVEv3mVY4N2we4=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/themes/blue/pace-theme-minimal.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/pace.min.js" integrity="sha256-gqd7YTjg/BtfqWSwsJOvndl0Bxc8gFImLEkXQT8+qj0=" crossorigin="anonymous" defer></script>
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"deconf.xyz","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":true,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":true,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="X710&#x2F;XL710 网卡 SFP+ 模块解锁原理Intel X710&#x2F;XL710 这类万兆网卡默认只允许使用 Intel 认证的 SFP+ 模块，插入第三方模块时驱动会报错并禁用收发： 123i40e 0000:04:00.1: Rx&#x2F;Tx is disabled on this device because an unsupported SFP module type was detected">
+<meta property="og:type" content="article">
+<meta property="og:title" content="x710-network-adapter-unlocker (reproduced)">
+<meta property="og:url" content="https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/index.html">
+<meta property="og:site_name" content="尘埃">
+<meta property="og:description" content="X710&#x2F;XL710 网卡 SFP+ 模块解锁原理Intel X710&#x2F;XL710 这类万兆网卡默认只允许使用 Intel 认证的 SFP+ 模块，插入第三方模块时驱动会报错并禁用收发： 123i40e 0000:04:00.1: Rx&#x2F;Tx is disabled on this device because an unsupported SFP module type was detected">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/x710-datasheet-phy-misc-sfp.png">
+<meta property="og:image" content="https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/x710-network.png">
+<meta property="og:image" content="https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/x710-nvm-update.png">
+<meta property="og:image" content="https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/dmesg-nvm-1.png">
+<meta property="og:image" content="https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/dmesg-nvm-2.png">
+<meta property="og:image" content="https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/nvm-hex.png">
+<meta property="og:image" content="https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/nvm-mac.png">
+<meta property="article:published_time" content="2022-08-07T06:20:58.000Z">
+<meta property="article:modified_time" content="2026-12-22T08:48:23.000Z">
+<meta property="article:author" content="Deconf">
+<meta property="article:tag" content="Linux,Network,X710">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/x710-datasheet-phy-misc-sfp.png">
+
+
+<link rel="canonical" href="https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/","path":"2022/08/07/x710-network-adapter-unlocker/","title":"x710-network-adapter-unlocker (reproduced)"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>x710-network-adapter-unlocker (reproduced) | 尘埃</title>
+  
+
+
+
+  <script data-pjax defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{&quot;token&quot;: &quot;0091eed29aa44b9d974ccac11231cd72&quot;}'></script>
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/next-theme-pjax/0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.umd.js" integrity="sha256-QnJV4HT5r8i89ovZGRD86iynZqHerEbT2xt69vDM36I=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+  <script src="/js/third-party/pace.js" defer></script>
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+<link rel="alternate" href="/atom.xml" title="尘埃" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">尘埃</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">一万年太久  <br> 只争朝夕</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-服务"><a href="/service/" rel="section"><i class="fa fa-server fa-fw"></i>服务</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-sitemap"><a href="/sitemap.xml" rel="section"><i class="fa fa-sitemap fa-fw"></i>站点地图</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#X710-XL710-%E7%BD%91%E5%8D%A1-SFP-%E6%A8%A1%E5%9D%97%E8%A7%A3%E9%94%81"><span class="nav-number">1.</span> <span class="nav-text">X710&#x2F;XL710 网卡 SFP+ 模块解锁</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8E%9F%E7%90%86"><span class="nav-number">1.1.</span> <span class="nav-text">原理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BB%8E-NVM-%E7%BB%93%E6%9E%84%E7%9C%8B%E8%BF%99%E4%B8%AA%E9%85%8D%E7%BD%AE%E4%BD%8D%E5%9C%A8%E5%93%AA%E9%87%8C"><span class="nav-number">1.2.</span> <span class="nav-text">从 NVM 结构看这个配置位在哪里</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9C%B0%E5%9D%80%E4%B8%8E%E5%AD%97%E6%AE%B5%E5%81%8F%E7%A7%BB%E7%9A%84%E6%8D%A2%E7%AE%97"><span class="nav-number">1.3.</span> <span class="nav-text">地址与字段偏移的换算</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%A7%A3%E9%94%81%E6%AD%A5%E9%AA%A4"><span class="nav-number">2.</span> <span class="nav-text">解锁步骤</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1%E3%80%81%E6%B5%8B%E8%AF%95-SFP-%E6%A8%A1%E5%9D%97%E6%98%AF%E5%90%A6%E5%85%BC%E5%AE%B9"><span class="nav-number">2.1.</span> <span class="nav-text">1、测试 SFP 模块是否兼容</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2%E3%80%81%E6%9B%B4%E6%96%B0%E5%9B%BA%E4%BB%B6"><span class="nav-number">2.2.</span> <span class="nav-text">2、更新固件</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3%E3%80%81%E6%89%BE%E5%87%BA%E4%BF%AE%E6%94%B9%E4%BD%8D%E7%BD%AE"><span class="nav-number">2.3.</span> <span class="nav-text">3、找出修改位置</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4%E3%80%81%E4%BF%AE%E6%94%B9%E9%85%8D%E7%BD%AE%E4%BD%8D"><span class="nav-number">2.4.</span> <span class="nav-text">4、修改配置位</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5%E3%80%81%E9%87%8D%E5%90%AF%E9%AA%8C%E8%AF%81"><span class="nav-number">2.5.</span> <span class="nav-text">5、重启验证</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6%E3%80%81%E9%99%8D%E7%BA%A7%E4%B8%8E%E6%81%A2%E5%A4%8D%E9%BB%98%E8%AE%A4%E9%85%8D%E7%BD%AE"><span class="nav-number">2.6.</span> <span class="nav-text">6、降级与恢复默认配置</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="nav-number">3.</span> <span class="nav-text">注意事项</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E7%BB%93%E8%AF%AD"><span class="nav-number">4.</span> <span class="nav-text">结语</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%8F%82%E8%80%83"><span class="nav-number">5.</span> <span class="nav-text">参考</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Deconf"
+      src="/image/android-chrome-512x512.png">
+  <p class="site-author-name" itemprop="name">Deconf</p>
+  <div class="site-description" itemprop="description">个人笔记</div>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmY=" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;de-conf"><i class="fab fa-github fa-fw"></i>GitHub</span>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:mail@deconf.xyz" title="E-Mail → mailto:mail@deconf.xyz" rel="noopener me"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+      <span class="links-of-author-item">
+        <span class="exturl" data-url="aHR0cHM6Ly90Lm1lL2RlX2NvbmY=" title="Telegram → https:&#x2F;&#x2F;t.me&#x2F;de_conf"><i class="fab fa-telegram fa-fw"></i>Telegram</span>
+      </span>
+      <span class="links-of-author-item">
+        <a href="/atom.xml" title="RSS → &#x2F;atom.xml" rel="noopener me"><i class="fa fa-rss fa-fw"></i>RSS</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <span class="exturl cc-opacity" data-url="aHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LW5jLW5kLzQuMC9kZWVkLnpo"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_nd.svg" alt="Creative Commons"></span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/image/android-chrome-512x512.png">
+      <meta itemprop="name" content="Deconf">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="尘埃">
+      <meta itemprop="description" content="个人笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="x710-network-adapter-unlocker (reproduced) | 尘埃">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          x710-network-adapter-unlocker (reproduced)
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2022-08-07 14:20:58" itemprop="dateCreated datePublished" datetime="2022-08-07T14:20:58+08:00">2022-08-07</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-22 16:48:23" itemprop="dateModified" datetime="2026-12-22T16:48:23+08:00">2026-12-22</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Linux-Network/" itemprop="url" rel="index"><span itemprop="name">Linux,Network</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>2k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>7 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1 id="X710-XL710-网卡-SFP-模块解锁"><a href="#X710-XL710-网卡-SFP-模块解锁" class="headerlink" title="X710/XL710 网卡 SFP+ 模块解锁"></a>X710/XL710 网卡 SFP+ 模块解锁</h1><h2 id="原理"><a href="#原理" class="headerlink" title="原理"></a>原理</h2><p>Intel X710/XL710 这类万兆网卡默认只允许使用 Intel 认证的 SFP+ 模块，插入第三方模块时驱动会报错并禁用收发：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">i40e 0000:04:00.1: Rx/Tx is disabled on this device because an unsupported SFP module type was detected.</span><br><span class="line"></span><br><span class="line">i40e 0000:04:00.1: Refer to the Intel(R) Ethernet Adapters and Devices User Guide for a list of supported modules.</span><br></pre></td></tr></tbody></table></figure>
+
+<p>根据 Intel 官方文档 <a href="332464_710_Series_Datasheet_v_4_1.pdf">X710/XXV710/XL710 Datasheet</a>，NVM 中有一个配置位控制是否开启 SFP 模块准入：</p>
+<p><img src="/2022/08/07/x710-network-adapter-unlocker/x710-datasheet-phy-misc-sfp.png" loading="lazy"></p>
+<p>所谓“解锁”，本质上就是把这个配置位清零。</p>
+<span id="more"></span>
+
+<h2 id="从-NVM-结构看这个配置位在哪里"><a href="#从-NVM-结构看这个配置位在哪里" class="headerlink" title="从 NVM 结构看这个配置位在哪里"></a>从 NVM 结构看这个配置位在哪里</h2><p>X710 的 NVM 是分层结构，顶层有一组指针指向各个子结构。和这里相关的是：</p>
+<ul>
+<li>NVM 字偏移 <code>0x0019</code> ~ <code>0x001C</code>：<code>PHY Capability LAN 0~3 Pointer</code>，分别指向 4 个端口的 <code>PHY Capability Data Structure 0~3 Section</code>；</li>
+<li>每个 PHY Capability Data Structure 的结构是：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Word Offset</th>
+<th>字段</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>0x0000</code></td>
+<td>Section Length</td>
+</tr>
+<tr>
+<td><code>0x0001</code></td>
+<td>INT-EXT PHY Select</td>
+</tr>
+<tr>
+<td><code>0x0002</code></td>
+<td>Internal PHY Type</td>
+</tr>
+<tr>
+<td><code>0x0003</code></td>
+<td>External PHY Type</td>
+</tr>
+<tr>
+<td><code>0x0004</code></td>
+<td>PHY ID 0</td>
+</tr>
+<tr>
+<td><code>0x0005</code></td>
+<td>PHY ID 1</td>
+</tr>
+<tr>
+<td><code>0x0006</code></td>
+<td>Module Type 0</td>
+</tr>
+<tr>
+<td><code>0x0007</code></td>
+<td>Module Type 1</td>
+</tr>
+<tr>
+<td><code>0x0008</code></td>
+<td>PHY Capabilities Misc0</td>
+</tr>
+<tr>
+<td><code>0x0009</code></td>
+<td>PHY Capabilities Misc1</td>
+</tr>
+<tr>
+<td><code>0x000A</code></td>
+<td>40 LESM Timer Values</td>
+</tr>
+<tr>
+<td><code>0x000B</code></td>
+<td>PHY Capabilities Misc2</td>
+</tr>
+<tr>
+<td><code>0x000C</code></td>
+<td>PHY Capabilities Misc3</td>
+</tr>
+<tr>
+<td><code>0x000D</code></td>
+<td>General Timer Values</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>在旧版 Datasheet 中该节编号是 <code>6.3.24 PHY capability data structure 0 section summary table</code>，本文附带的最新版 v4.1 PDF 中对应 <code>6.3.25</code>，字段内容相同。</p>
+</blockquote>
+<p>真正控制第三方模块准入的是 <code>PHY Capabilities Misc0 (0x0008)</code> 中的第 11 位：</p>
+<table>
+<thead>
+<tr>
+<th>Bits</th>
+<th>Field Name</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>15:13</code></td>
+<td>RESERVED</td>
+<td>保留</td>
+</tr>
+<tr>
+<td><code>12</code></td>
+<td>Disable Firmware Link Management</td>
+<td>禁用固件的链路管理，调试用</td>
+</tr>
+<tr>
+<td><code>11</code></td>
+<td>Enable Module Qualification</td>
+<td><code>1b</code> 时启用模块准入检查；<code>0b</code> 时关闭</td>
+</tr>
+<tr>
+<td><code>10</code></td>
+<td>Low Power Ability</td>
+<td>低功耗能力</td>
+</tr>
+<tr>
+<td><code>9:0</code></td>
+<td>其他位</td>
+<td>其他 PHY 能力配置</td>
+</tr>
+</tbody></table>
+<p>也就是说：</p>
+<ul>
+<li>bit 11 = 1 时，固件会做模块准入检查，只接受 Intel 认证模块；</li>
+<li>bit 11 = 0 时，关闭模块准入检查，第三方 SFP+ 模块也能正常协商链路。</li>
+</ul>
+<h2 id="地址与字段偏移的换算"><a href="#地址与字段偏移的换算" class="headerlink" title="地址与字段偏移的换算"></a>地址与字段偏移的换算</h2><p>理解这里最关键的一点：<strong><code>ethtool -e</code> 导出的是按字节编址的 hex 数据，而 Datasheet 中 NVM 地址是按 16 位 Word 编址的。</strong></p>
+<p>在 <code>ethtool -e enp1s0f0</code> 导出的 hex dump 中，目标位置的特征字节是：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">0c 6b</span><br></pre></td></tr></tbody></table></figure>
+
+<p>这个位置在 hex dump 中的字节偏移是：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">0xd280</span><br></pre></td></tr></tbody></table></figure>
+
+<p>因为一个 NVM Word 是 16 位（2 字节），所以换算成 Datasheet 使用的 Word 地址：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">0xd280 / 2 = 0x6940</span><br></pre></td></tr></tbody></table></figure>
+
+<p>同时，<code>PHY Capabilities Misc0</code> 是 PHY Capability Data Structure 0 中的 <code>0x0008</code> 偏移字段，所以结构体起始 Word 地址是：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">0x6940 - 0x0008 = 0x6938</span><br></pre></td></tr></tbody></table></figure>
+
+<p>反过来说，从结构体起始地址 <code>0x6938</code> 加上 <code>0x0008</code>，得到的就是 <code>0x6940</code>；再乘 2 换算成字节地址，就是 <code>0xd280</code>。这几个数完全对得上：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">结构体起始 Word 地址 = 0x6938</span><br><span class="line">  + 字段偏移 0x0008</span><br><span class="line">  = 目标 Word 地址 0x6940</span><br><span class="line">  × 2（16 位 Word 转字节）</span><br><span class="line">  = 字节地址 0xd280</span><br></pre></td></tr></tbody></table></figure>
+
+<p><code>ethtool</code> dump 里 <code>0c 6b</code> 按小端序解析为 16 位值就是 <code>0x6b0c</code>：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">0x6b0c = 0110 1011 0000 1100</span><br><span class="line">                  ^</span><br><span class="line">                  bit 11 = 1</span><br></pre></td></tr></tbody></table></figure>
+
+<p>把 bit 11 清零：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">0x6b0c &amp; ~(1 &lt;&lt; 11) = 0x630c</span><br><span class="line"></span><br><span class="line">0x6b0c = 0110 1011 0000 1100</span><br><span class="line">0x0800 = 0000 1000 0000 0000</span><br><span class="line">0x630c = 0110 0011 0000 1100</span><br></pre></td></tr></tbody></table></figure>
+
+<p>对应字节由 <code>0c 6b</code> 变成 <code>0c 63</code>。</p>
+<p>X710 最多有 4 个端口，每个 PHY Capability Data Structure 长度是 <code>0x000e</code> 个 Word（14 个 16 位字，对应 Section Length 字段），所以 4 个端口的目标地址依次间隔 <code>0x0e</code>：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">LAN0: 0x6940</span><br><span class="line">LAN1: 0x694e</span><br><span class="line">LAN2: 0x695c</span><br><span class="line">LAN3: 0x696a</span><br></pre></td></tr></tbody></table></figure>
+
+<p>这就是为什么后面读取时会看到 4 个间隔 <code>0x0e</code> 的值，而且需要把 4 个端口的目标值都改掉。</p>
+<h1 id="解锁步骤"><a href="#解锁步骤" class="headerlink" title="解锁步骤"></a>解锁步骤</h1><h2 id="1、测试-SFP-模块是否兼容"><a href="#1、测试-SFP-模块是否兼容" class="headerlink" title="1、测试 SFP 模块是否兼容"></a>1、测试 SFP 模块是否兼容</h2><p>用 <code>ifconfig</code> 查看网卡名，这里是 <code>enp1s0f0</code> 和 <code>enp1s0f1</code>。插入第三方 SFP 模块后完全无法识别，指示灯也不亮，没有获取到 IP：</p>
+<p><img src="/2022/08/07/x710-network-adapter-unlocker/x710-network.png" loading="lazy"></p>
+<p>内核日志会有如下报错：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">i40e 0000:04:00.1: Rx/Tx is disabled on this device because an unsupported SFP module type was detected.</span><br><span class="line"></span><br><span class="line">i40e 0000:04:00.1: Refer to the Intel(R) Ethernet Adapters and Devices User Guide for a list of supported modules.</span><br></pre></td></tr></tbody></table></figure>
+
+<h2 id="2、更新固件"><a href="#2、更新固件" class="headerlink" title="2、更新固件"></a>2、更新固件</h2><p>建议先把网卡固件更新到较新版本，一般会修复一些 bug，也方便后面用工具读写 NVM。Intel 官方下载中心可以下载 700 系列 NVM 更新包：</p>
+<p><span class="exturl" data-url="aHR0cHM6Ly93d3cuaW50ZWwuY29tL2NvbnRlbnQvd3d3L3VzL2VuL2Rvd25sb2FkLzE4MTkwL25vbi12b2xhdGlsZS1tZW1vcnktbnZtLXVwZGF0ZS11dGlsaXR5LWZvci1pbnRlbC1ldGhlcm5ldC1uZXR3b3JrLWFkYXB0ZXItNzAwLXNlcmllcy5odG1s">Intel Ethernet Adapters 700 Series NVM Update Utility<i class="fa fa-external-link-alt"></i></span></p>
+<p>解压升级包后执行：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># ./nvmupdate64e</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>或者输出详细日志：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># ./nvmupdate64e -u -b -l -o update.xml -c nvmupdate.cfg</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p><img src="/2022/08/07/x710-network-adapter-unlocker/x710-nvm-update.png" loading="lazy"></p>
+<p>执行过程中如果询问是否备份固件，建议选 <code>Y</code>，会在当前目录生成以 MAC 地址命名的备份目录，后面万一改错可以恢复。</p>
+<p>升级完成后重启生效，并确认 NVM 版本：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># dmesg | grep nvm</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p><img src="/2022/08/07/x710-network-adapter-unlocker/dmesg-nvm-1.png" loading="lazy"><br><img src="/2022/08/07/x710-network-adapter-unlocker/dmesg-nvm-2.png" loading="lazy"></p>
+<h2 id="3、找出修改位置"><a href="#3、找出修改位置" class="headerlink" title="3、找出修改位置"></a>3、找出修改位置</h2><p>升级完成后，用 <code>ethtool</code> 导出 NVM：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ethtool <span class="attr">-e</span> enp1s0f0 &gt; /root/nvm_830_0.txt</span><br></pre></td></tr></tbody></table></figure>
+
+<p><img src="/2022/08/07/x710-network-adapter-unlocker/nvm-hex.png" loading="lazy"></p>
+<p>在 dump 文件中检索网卡的 MAC 地址，例如 <code>70 cd 0d 44 6e 98</code>，在第三个地址附近可以看到目标位置：</p>
+<p><img src="/2022/08/07/x710-network-adapter-unlocker/nvm-mac.png" loading="lazy"></p>
+<p>前面的 <code>0c 6b</code> 就是目标值，按照上面的换算关系：</p>
+<ul>
+<li>字节偏移：<code>0xd280</code></li>
+<li>16 位 Word 地址：<code>0xd280 / 2 = 0x6940</code></li>
+<li>所在字段：<code>PHY Capabilities Misc0 (0x0008)</code></li>
+<li>当前值：<code>0x6b0c</code> -&gt; 清除 bit 11 -&gt; <code>0x630c</code></li>
+</ul>
+<h2 id="4、修改配置位"><a href="#4、修改配置位" class="headerlink" title="4、修改配置位"></a>4、修改配置位</h2><p>国外有人提供了 dump 和改写 NVM 的工具：</p>
+<p><span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL3RlcnBzdHJhL3hsNzEwLXVubG9ja2Vy">https://github.com/terpstra/xl710-unlocker<i class="fa fa-external-link-alt"></i></span></p>
+<p>下载后需要根据自己网卡修改源码。先查看网卡 ID：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">lspci <span class="attr">-nn</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>Intel X710 的设备 ID 一般是 <code>0x1572</code>，以 <code>lspci -nn</code> 实际输出为准。</p>
+<p>修改 <code>mytool.c</code> 中的设备 ID 和网卡名，执行 <code>make</code> 编译。即使有部分警告也可以先生成 <code>mytool</code>，用它读取从 <code>0x6940</code> 开始的配置：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">./mytool 0x6940 0x40 &gt; 0.txt</span><br><span class="line"><span class="built_in">cat</span> 0.txt</span><br></pre></td></tr></tbody></table></figure>
+
+<p>可以看到 4 个端口的值，间隔为 <code>0x0e</code>，和 <code>ethtool -e</code> 导出的 dump 是一致的，例如：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">0x6940: 0x6b0c</span><br><span class="line">0x694e: 0x6b0c</span><br><span class="line">0x695c: 0x6b0c</span><br><span class="line">0x696a: 0x6b0c</span><br></pre></td></tr></tbody></table></figure>
+
+<p>然后修改 <code>mypoke.c</code>，填入设备 ID、网卡名、目标地址 <code>0x6940</code>、端口间隔 <code>0x0e</code>、目标值 <code>0x630c</code>，编译并执行：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">make</span><br><span class="line">./mypoke</span><br></pre></td></tr></tbody></table></figure>
+
+<p>再次读取确认四个端口都已经修改：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">./mytool 0x6940 0x40 &gt; 1.txt</span><br><span class="line">diff 0.txt 1.txt</span><br></pre></td></tr></tbody></table></figure>
+
+<blockquote>
+<p>修改 NVM 有风险，操作前务必保存 <code>nvmupdate64e</code> 生成的固件备份；不要修改不认识的地址。</p>
+</blockquote>
+<h2 id="5、重启验证"><a href="#5、重启验证" class="headerlink" title="5、重启验证"></a>5、重启验证</h2><p>重启网卡所在主机后，再次查看链路状态：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">ip <span class="built_in">link</span></span><br><span class="line">ethtool enp1s0f0</span><br></pre></td></tr></tbody></table></figure>
+
+<p>第三方 SFP+ 模块已经可以正常识别，端口协商出速率并能获取 IP。</p>
+<h2 id="6、降级与恢复默认配置"><a href="#6、降级与恢复默认配置" class="headerlink" title="6、降级与恢复默认配置"></a>6、降级与恢复默认配置</h2><p>如果修改后出现异常，可以降级再升级恢复默认配置。Intel 官方下载中心可以搜索当前版本对应的降级包，例如搜索关键字：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Intel® Ethernet Adapters 700 Series downgrade 8.30</span><br></pre></td></tr></tbody></table></figure>
+
+<p>下载降级包解压后，和升级一样运行 <code>./nvmupdate64e</code>；也可以执行：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">./nvmupdate64e <span class="attr">-rd</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>恢复 NVM 默认配置。注意：</p>
+<ul>
+<li>恢复默认配置后，模块准入位会重新变回 <code>1</code>，之前解锁的第三方 SFP+ 会再次不可用，需要重新修改；</li>
+<li>如果修改后 NVM 更新工具保留了该字段，一般升级不会覆盖，但恢复默认配置一定会重置，操作前先确认当前状态。</li>
+</ul>
+<h1 id="注意事项"><a href="#注意事项" class="headerlink" title="注意事项"></a>注意事项</h1><div class="note danger"><p>非常不推荐使用编程器直接读取或写入网卡背面的 Flash。板子上的电容、阻容或其他器件会影响读写稳定性，夹子接触不良、供电不稳或者读写时序异常都可能导致固件数据损坏，严重时直接把网卡刷成砖。优先使用 Intel 官方 <code>nvmupdate64e</code> 配合 <code>ethtool</code>/<code>mytool</code> 通过软件通道读写 NVM；如果一定要离线读写，至少拆下芯片或使用可靠的编程器座，并提前完整备份原始固件。</p>
+</div>
+
+<h1 id="结语"><a href="#结语" class="headerlink" title="结语"></a>结语</h1><p>X710/XL710 的第三方 SFP+ 限制并不是驱动层写死的，而是 NVM 中 <code>PHY Capabilities Misc0 (0x0008)</code> 的 bit 11 <code>Enable Module Qualification</code> 控制的。只要理解 Datasheet 中 NVM 的 16 位 Word 寻址方式，以及 <code>ethtool -e</code> 字节偏移与 Word 地址之间的 <code>/ 2</code> 换算关系，就能准确算到 <code>0xd280 -&gt; 0x6940</code>，把 <code>0x6b0c</code> 改成 <code>0x630c</code>，四个端口都改完后第三方模块即可正常使用。</p>
+<h1 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h1><ul>
+<li><span class="exturl" data-url="aHR0cHM6Ly9ibG9nLndoaXRlLWFsb25lLmNvbS9wb3N0cy9JbnRlbCUyMFg3MTAlRTUlOTIlOENYTDcxMCUyMCVFOCVBNyVBMyVFOSU5NCU4MSUyMFNGUCVFNiVBOCVBMSVFNSU5RCU5NyVFOSU5OSU5MCVFNSVBRSU5QQ==">Intel X710 和 XL710 解锁 SFP 模块限定<i class="fa fa-external-link-alt"></i></span></li>
+<li><a href="332464_710_Series_Datasheet_v_4_1.pdf">X710/XXV710/XL710 Datasheet v4.1</a></li>
+<li><span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL3RlcnBzdHJhL3hsNzEwLXVubG9ja2Vy">https://github.com/terpstra/xl710-unlocker<i class="fa fa-external-link-alt"></i></span></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>Deconf
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/" title="x710-network-adapter-unlocker (reproduced)">https://deconf.xyz/2022/08/07/x710-network-adapter-unlocker/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <span class="exturl" data-url="aHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LW5jLW5kLzQuMC9kZWVkLnpo"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-ND</span> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Linux-Network-X710/" rel="tag"># Linux,Network,X710</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2022/06/27/nftables-port-policy/" rel="prev" title="nftables-port-policy">
+                  <i class="fa fa-angle-left"></i> nftables-port-policy
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2023/06/21/windows11-pppoe-disconnect/" rel="next" title="windows11-pppoe-disconnect">
+                  windows11-pppoe-disconnect <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    
+  <div class="comments" id="disqus_thread">
+    <noscript>Please enable JavaScript to view the comments powered by Disqus.</noscript>
+  </div>
+  
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2019 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="user"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Deconf</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">24k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">1:27</span>
+  </span>
+</div>
+  <div class="powered-by">由 <span class="exturl" data-url="aHR0cHM6Ly9oZXhvLmlv">Hexo</span> & <span class="exturl" data-url="aHR0cHM6Ly90aGVtZS1uZXh0LmpzLm9yZw==">NexT.Gemini</span> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+  <span class="exturl github-corner" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmY=" title="在 GitHub 上关注我" aria-label="在 GitHub 上关注我"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></span>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="disqus" type="application/json">{"enable":true,"shortname":"de-conf","count":false,"i18n":{"disqus":"disqus"}}</script>
+<script src="/js/third-party/comments/disqus.js" defer></script>
+
+</body>
+</html>

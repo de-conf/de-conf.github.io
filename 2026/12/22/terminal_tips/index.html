@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+  <link rel="preload" href="/css/main.css" as="style">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="apple-touch-icon" sizes="180x180" href="/image/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/image/mstile-150x150.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/image/favicon-16x16.png">
+  <link rel="mask-icon" href="/image/safari-pinned-tab.svg" color="#222">
+  <link rel="manifest" href="/image/android-chrome-192x192.png">
+  <meta name="google-site-verification" content="-qqAfP7661k-hcnJh2o1OiPyeopQZ54gRCAj-ZGqwhI">
+  <meta name="baidu-site-verification" content="mkLR55qTL0">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.css" integrity="sha256-mdaMxrItEW6hMIVJJNPKuX0B7KCSJQVEv3mVY4N2we4=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/themes/blue/pace-theme-minimal.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/pace.min.js" integrity="sha256-gqd7YTjg/BtfqWSwsJOvndl0Bxc8gFImLEkXQT8+qj0=" crossorigin="anonymous" defer></script>
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"deconf.xyz","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":true,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":true,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="我昨天明明敲过这条命令「这个接口有点慢，能不能从服务器上 curl 一下？」 能啊。 12ssh 192.0.2.10curl https:&#x2F;&#x2F;example.com&#x2F;  等了两秒，出来一屏 HTML。 「确实有点慢。」 「慢在哪儿？」 ……稍等，我找一下那条贼长的 curl。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="我有特别的终端使用技巧">
+<meta property="og:url" content="https://deconf.xyz/2026/12/22/terminal_tips/index.html">
+<meta property="og:site_name" content="尘埃">
+<meta property="og:description" content="我昨天明明敲过这条命令「这个接口有点慢，能不能从服务器上 curl 一下？」 能啊。 12ssh 192.0.2.10curl https:&#x2F;&#x2F;example.com&#x2F;  等了两秒，出来一屏 HTML。 「确实有点慢。」 「慢在哪儿？」 ……稍等，我找一下那条贼长的 curl。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-22T01:52:04.000Z">
+<meta property="article:modified_time" content="2026-12-23T03:32:09.000Z">
+<meta property="article:author" content="Deconf">
+<meta property="article:tag" content="chezmoi">
+<meta property="article:tag" content="fzf">
+<meta property="article:tag" content="pet">
+<meta property="article:tag" content="terminal">
+<meta property="article:tag" content="tmux">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://deconf.xyz/2026/12/22/terminal_tips/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://deconf.xyz/2026/12/22/terminal_tips/","path":"2026/12/22/terminal_tips/","title":"我有特别的终端使用技巧"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>我有特别的终端使用技巧 | 尘埃</title>
+  
+
+
+
+  <script data-pjax defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{&quot;token&quot;: &quot;0091eed29aa44b9d974ccac11231cd72&quot;}'></script>
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/next-theme-pjax/0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.umd.js" integrity="sha256-QnJV4HT5r8i89ovZGRD86iynZqHerEbT2xt69vDM36I=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+  <script src="/js/third-party/pace.js" defer></script>
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+<link rel="alternate" href="/atom.xml" title="尘埃" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">尘埃</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">一万年太久  <br> 只争朝夕</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-服务"><a href="/service/" rel="section"><i class="fa fa-server fa-fw"></i>服务</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-sitemap"><a href="/sitemap.xml" rel="section"><i class="fa fa-sitemap fa-fw"></i>站点地图</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%88%91%E6%98%A8%E5%A4%A9%E6%98%8E%E6%98%8E%E6%95%B2%E8%BF%87%E8%BF%99%E6%9D%A1%E5%91%BD%E4%BB%A4"><span class="nav-number">1.</span> <span class="nav-text">我昨天明明敲过这条命令</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%89%AA%E8%B4%B4%E6%9D%BF%E9%87%8C%E5%88%B0%E5%BA%95%E5%BA%94%E8%AF%A5%E6%94%BE%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-number">2.</span> <span class="nav-text">剪贴板里到底应该放什么？</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#SSH-%E8%BF%9E%E4%B8%8A%E4%BA%86%EF%BC%8C%E8%B0%81%E8%BF%98%E5%90%AC%E5%BE%97%E8%A7%81%E6%88%91%E7%9A%84%E5%BF%AB%E6%8D%B7%E9%94%AE%EF%BC%9F"><span class="nav-number">3.</span> <span class="nav-text">SSH 连上了，谁还听得见我的快捷键？</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#Windows%E3%80%81macOS-%E5%92%8C-Linux%EF%BC%8C%E8%83%BD%E4%B8%8D%E8%83%BD%E5%8F%AA%E9%85%8D%E4%B8%80%E6%AC%A1%EF%BC%9F"><span class="nav-number">4.</span> <span class="nav-text">Windows、macOS 和 Linux，能不能只配一次？</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%85%88%E8%AE%A9%E8%8F%9C%E5%8D%95%E9%87%8C%E6%9C%89%E4%B8%A4%E9%81%93%E8%8F%9C"><span class="nav-number">5.</span> <span class="nav-text">先让菜单里有两道菜</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%AE%A9-fzf-%E6%8A%8A%E5%91%BD%E4%BB%A4%E8%97%8F%E8%B5%B7%E6%9D%A5"><span class="nav-number">5.1.</span> <span class="nav-text">让 fzf 把命令藏起来</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%8A%8A%E7%AE%A1%E9%81%93%E7%9A%84%E5%8F%A6%E4%B8%80%E5%A4%B4%E6%8E%A5%E5%88%B0%E9%94%AE%E7%9B%98%E4%B8%8A"><span class="nav-number">6.</span> <span class="nav-text">把管道的另一头接到键盘上</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%88%E6%8A%8A-Ctrl-a-%E5%80%9F%E7%BB%99-tmux"><span class="nav-number">6.1.</span> <span class="nav-text">先把 Ctrl-a 借给 tmux</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%8F%E5%86%99-p-%E6%89%BE%E5%91%BD%E4%BB%A4%EF%BC%8C%E5%A4%A7%E5%86%99-P-%E7%BF%BB%E6%97%A7%E8%B4%A6"><span class="nav-number">6.2.</span> <span class="nav-text">小写 p 找命令，大写 P 翻旧账</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%A4%E5%8F%B0%E6%9C%BA%E5%99%A8%EF%BC%8C%E4%BD%95%E5%BF%85%E6%9D%A5%E5%9B%9E%E7%99%BB%E5%BD%95"><span class="nav-number">6.3.</span> <span class="nav-text">两台机器，何必来回登录</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%B2%A1%E6%9C%89%E4%B8%A4%E5%8F%B0%E6%9C%8D%E5%8A%A1%E5%99%A8%EF%BC%8C%E6%80%8E%E4%B9%88%E8%AF%95%EF%BC%9F"><span class="nav-number">6.4.</span> <span class="nav-text">没有两台服务器，怎么试？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%88%E5%9C%A8%E6%9C%AC%E5%9C%B0%E5%BC%80-tmux%EF%BC%8C%E5%86%8D%E4%BB%8E%E7%AA%97%E6%A0%BC%E9%87%8C%E8%BF%9E-JumpServer"><span class="nav-number">6.5.</span> <span class="nav-text">先在本地开 tmux，再从窗格里连 JumpServer</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%8D%A2%E5%8F%B0%E7%94%B5%E8%84%91%EF%BC%8C%E8%8F%9C%E5%8D%95%E4%B9%9F%E5%BE%97%E8%B7%9F%E7%9D%80%E8%B5%B0"><span class="nav-number">7.</span> <span class="nav-text">换台电脑，菜单也得跟着走</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Deconf"
+      src="/image/android-chrome-512x512.png">
+  <p class="site-author-name" itemprop="name">Deconf</p>
+  <div class="site-description" itemprop="description">个人笔记</div>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmY=" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;de-conf"><i class="fab fa-github fa-fw"></i>GitHub</span>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:mail@deconf.xyz" title="E-Mail → mailto:mail@deconf.xyz" rel="noopener me"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+      <span class="links-of-author-item">
+        <span class="exturl" data-url="aHR0cHM6Ly90Lm1lL2RlX2NvbmY=" title="Telegram → https:&#x2F;&#x2F;t.me&#x2F;de_conf"><i class="fab fa-telegram fa-fw"></i>Telegram</span>
+      </span>
+      <span class="links-of-author-item">
+        <a href="/atom.xml" title="RSS → &#x2F;atom.xml" rel="noopener me"><i class="fa fa-rss fa-fw"></i>RSS</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <span class="exturl cc-opacity" data-url="aHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LW5jLW5kLzQuMC9kZWVkLnpo"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_nd.svg" alt="Creative Commons"></span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://deconf.xyz/2026/12/22/terminal_tips/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/image/android-chrome-512x512.png">
+      <meta itemprop="name" content="Deconf">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="尘埃">
+      <meta itemprop="description" content="个人笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="我有特别的终端使用技巧 | 尘埃">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          我有特别的终端使用技巧
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-22 09:52:04" itemprop="dateCreated datePublished" datetime="2026-12-22T09:52:04+08:00">2026-12-22</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-23 11:32:09" itemprop="dateModified" datetime="2026-12-23T11:32:09+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%B7%A5%E5%85%B7/" itemprop="url" rel="index"><span itemprop="name">工具</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>5k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>18 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1 id="我昨天明明敲过这条命令"><a href="#我昨天明明敲过这条命令" class="headerlink" title="我昨天明明敲过这条命令"></a>我昨天明明敲过这条命令</h1><p>「这个接口有点慢，能不能从服务器上 curl 一下？」</p>
+<p>能啊。</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">ssh 192.0.2.10</span><br><span class="line">curl https://example.com/</span><br></pre></td></tr></tbody></table></figure>
+
+<p>等了两秒，出来一屏 HTML。</p>
+<p>「确实有点慢。」</p>
+<p>「慢在哪儿？」</p>
+<p>……稍等，我找一下那条贼长的 <code>curl</code>。</p>
+<span id="more"></span>
+
+<p>Cloudflare 有篇 <span class="exturl" data-url="aHR0cHM6Ly9ibG9nLmNsb3VkZmxhcmUuY29tL2EtcXVlc3Rpb24tb2YtdGltaW5nLw==">A Question of Timing<i class="fa fa-external-link-alt"></i></span>，讲怎么用 <code>curl</code> 给一次 HTTP 请求掐表。原文把输出格式放进了 <code>.curlrc</code>。为了方便在不同机器上临时跑，我把它摊成了一行，顺手加上对端 IP、HTTP 状态码和超时限制：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl <span class="attr">-sS</span> <span class="attr">-o</span> /dev/null <span class="attr">--connect-timeout</span> 5 <span class="attr">--max-time</span> 20 <span class="attr">-w</span> <span class="string">'IP: %{remote_ip}  HTTP: %{http_code}\nDNS: %{time_namelookup}s  TCP: %{time_connect}s  TLS: %{time_appconnect}s\nTTFB: %{time_starttransfer}s  Total: %{time_total}s  Size: %{size_download} bytes\n'</span> <span class="string">'https://example.com/'</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>假设两台机器访问同一个地址，得到这么两组数：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">IP: 2.2.2.3  HTTP: 200</span><br><span class="line">DNS: 0.003s  TCP: 0.025s  TLS: 0.052s</span><br><span class="line">TTFB: 2.104s  Total: 2.108s  Size: 1256 bytes</span><br><span class="line"></span><br><span class="line">IP: 2.2.2.3  HTTP: 200</span><br><span class="line">DNS: 2.003s  TCP: 2.025s  TLS: 2.052s</span><br><span class="line">TTFB: 2.104s  Total: 2.108s  Size: 1256 bytes</span><br></pre></td></tr></tbody></table></figure>
+
+<p>光看最后一行，连小数点后第三位都慢得一模一样。</p>
+<p>这里的时间都是从请求开始算的，别把它们加起来。以直连 HTTPS 的新连接为例，第一台 52 毫秒就握完了手，之后到收到第一个字节又等了两秒多。第二台呢？两秒钟过去了，它才刚打听到人家住哪儿。先看看 DNS 吧。</p>
+<p>这条命令有多好用，我就有多不想再敲一遍。尤其是 <code>%{time_appconnect}</code>，每次写到这里我都觉得它理应叫 <code>time_ssl</code>。</p>
+<p>还好昨天刚用过。按下 <code>Ctrl-R</code>，输入 <code>time_appconnect</code>，没找着。</p>
+<p>哦，昨天连的是另一台机器。</p>
+<p>我很喜欢 Shell 的历史记录。它忠实地记下了我在这台机器上犯过的每一个错误。至于我最后是在哪台机器上把命令敲对的，那是我的事。</p>
+<h1 id="剪贴板里到底应该放什么？"><a href="#剪贴板里到底应该放什么？" class="headerlink" title="剪贴板里到底应该放什么？"></a>剪贴板里到底应该放什么？</h1><p>能直接 <code>ssh 192.0.2.10</code> 的时候，大不了翻翻笔记，复制，粘贴。麻烦的是,同事最后往往还跟着一句「同机房另外几台也帮忙看一下」。</p>
+<p>这回得先连 JumpServer。从几千台资产里搜出第一台，登录，去工单里复制 URL，切到笔记里复制刚才那条 <code>curl</code>，切回终端粘贴命令，再粘贴 URL。</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ curl -sS -o /dev/null ... curl -sS -o /dev/null ...</span><br></pre></td></tr></tbody></table></figure>
+
+<p>对，刚才复制命令的时候，已经把 URL 顶掉了。</p>
+<p>最冤的是 JumpServer。人家从几千台机器里找出我要的那台，只用了我敲的几个字母。轮到我从自己的笔记里找一条命令，倒要来回切三次窗口。</p>
+<p>所以我也给自己加了个搜索框。<strong>剪贴板留给这次工单里的 URL，反复用的那一大串 <code>curl</code> 从终端里搜。</strong> 输入 <code>ttfb</code>，回车，命令就填到了远端的提示符后面。补个空格，粘贴 URL，确认一下，再按一次回车。</p>
+<p>我尤其喜欢这两次回车之间的那点空当。有时候就在这半秒钟里，我突然认出了提示符里的主机名。</p>
+<p><strong>等等，怎么是这台？</strong></p>
+<h1 id="SSH-连上了，谁还听得见我的快捷键？"><a href="#SSH-连上了，谁还听得见我的快捷键？" class="headerlink" title="SSH 连上了，谁还听得见我的快捷键？"></a>SSH 连上了，谁还听得见我的快捷键？</h1><p>要是平时只在本地干活，给 Zsh 写个快捷键就够了。按一下，调出菜单，把选中的命令填回 Zsh 正在编辑的那一行。连光标停在哪儿都能替你安排好。</p>
+<p>可一旦执行了 <code>ssh</code>，本地的 Zsh 就坐在那儿等 SSH 退出了。这会儿你按快捷键，远端的 Bash 听得一清二楚，本地的 Zsh 浑然不觉。</p>
+<p>总不能每登录一台服务器，先热情地给人家装个 Oh My Zsh 吧。</p>
+<p>好在键盘和 SSH 之间，还可以坐一个平时没少截胡我们快捷键的家伙：<span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL3RtdXgvdG11eA==">tmux<i class="fa fa-external-link-alt"></i></span>。让它在本地开个弹窗，里面跑 <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2tucXlmMjYzL3BldA==">pet<i class="fa fa-external-link-alt"></i></span>。pet 从文件里读出收藏的命令，请 <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2p1bmVndW5uL2Z6Zg==">fzf<i class="fa fa-external-link-alt"></i></span> 摆好菜单。选完以后，tmux 把结果粘回刚才的窗格。</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">本地 tmux</span><br><span class="line">  ├─ 弹窗：pet 读取片段 → fzf 搜索、预览 → pet 输出选中的命令</span><br><span class="line">  │                                          │</span><br><span class="line">  └─ 窗格：SSH 客户端  ←────── tmux 粘贴 ──────┘</span><br><span class="line">              │</span><br><span class="line">              ├─ 直连 → 目标机 Shell</span><br><span class="line">              └─ JumpServer → 选中资产 → 目标机 Shell</span><br></pre></td></tr></tbody></table></figure>
+
+<p>SSH 客户端收到一串键盘输入，照常转发。至于这几个字是你辛辛苦苦敲出来的，还是 tmux 替你打的，它倒也没有那么强的好奇心。</p>
+<p>这里说的 JumpServer 是通过本地 SSH 客户端连接的字符终端。先按平常的方式登录、选资产，看到目标机的 Shell 提示符再调菜单。要是你用的是浏览器里的 Web 终端，键盘输入压根没经过本地 tmux，这招就管不着了。</p>
+<h1 id="Windows、macOS-和-Linux，能不能只配一次？"><a href="#Windows、macOS-和-Linux，能不能只配一次？" class="headerlink" title="Windows、macOS 和 Linux，能不能只配一次？"></a>Windows、macOS 和 Linux，能不能只配一次？</h1><p>不少终端软件自带命令收藏夹，用起来也很舒服。直到有一天从 Mac 换到 Windows，手指还记得快捷键，眼前这位新同事却压根不认识你。</p>
+<p>我索性把收藏夹往里挪了一层。外面爱用哪个终端就用哪个，里面先开 tmux，再从 tmux 里发起 SSH。macOS 和 Linux 原生就能跑这套工具；Windows 上我会在 Windows Terminal 里打开 WSL，用 <strong>WSL 里的 tmux 和 ssh</strong>。如果直接在 PowerShell 里敲 <code>ssh</code>，隔壁 WSL 里的 tmux 也只能干着急。</p>
+<p>macOS 用 Homebrew：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">brew install tmux fzf pet chezmoi</span><br></pre></td></tr></tbody></table></figure>
+
+<p>Linux 和 WSL 以 Ubuntu 24.04 的 amd64、arm64 版为例。还没装 WSL 的话，先在管理员 PowerShell 里运行 <code>wsl --install -d Ubuntu-24.04</code>，按提示重启、创建用户。下面开始都在 Ubuntu 里操作：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt update</span><br><span class="line"><span class="built_in">sudo</span> apt install tmux fzf openssh-client curl git vim ca-certificates</span><br><span class="line"><span class="built_in">arch</span>=$(dpkg <span class="attr">--print-architecture</span>)</span><br><span class="line">curl <span class="attr">-fL</span> <span class="attr">-o</span> <span class="string">"pet_1.0.1_linux_<span class="variable">${arch}</span>.deb"</span> <span class="string">"https://github.com/knqyf263/pet/releases/download/v1.0.1/pet_1.0.1_linux_<span class="variable">${arch}</span>.deb"</span></span><br><span class="line">curl <span class="attr">-fL</span> <span class="attr">-o</span> <span class="string">"chezmoi_2.75.0_linux_<span class="variable">${arch}</span>.deb"</span> <span class="string">"https://github.com/twpayne/chezmoi/releases/download/v2.75.0/chezmoi_2.75.0_linux_<span class="variable">${arch}</span>.deb"</span></span><br><span class="line"><span class="built_in">sudo</span> apt install <span class="string">"./pet_1.0.1_linux_<span class="variable">${arch}</span>.deb"</span> <span class="string">"./chezmoi_2.75.0_linux_<span class="variable">${arch}</span>.deb"</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>其他发行版可以从 <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2tucXlmMjYzL3BldC9yZWxlYXNlcw==">pet<i class="fa fa-external-link-alt"></i></span> 和 <span class="exturl" data-url="aHR0cHM6Ly93d3cuY2hlem1vaS5pby9pbnN0YWxsLw==">chezmoi<i class="fa fa-external-link-alt"></i></span> 选对应的包。用 <code>tmux -V</code> 看一下版本，下面用到的弹窗需要 tmux 3.2 或更新版本。Windows 上后文的 <code>~</code> 指 WSL 用户的家目录。</p>
+<p>装到这里就够了。JumpServer 上不用装，后面那几千台机器更不用装。目标机上有 <code>curl</code>，就能跑开头那个例子。</p>
+<h1 id="先让菜单里有两道菜"><a href="#先让菜单里有两道菜" class="headerlink" title="先让菜单里有两道菜"></a>先让菜单里有两道菜</h1><p>先别急着开 tmux。在本地运行一次 <code>pet list</code>，让 pet 生成默认配置。新装的 pet 一声不吭就退出来很正常，毕竟还没给它吃过东西。</p>
+<p>用你熟悉的编辑器打开 <code>~/.config/pet/snippet.toml</code>，加入下面两条。已有的 <code>[[snippets]]</code> 留着，往后追加就好。如果第一行有空列表 <code>snippets = []</code>，先删掉这一行，免得 TOML 抱怨重复定义。</p>
+<figure class="highlight toml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">[[snippets]]</span></span><br><span class="line">  <span class="attr">description</span> = <span class="string">"接口慢在哪儿 | curl dns tcp ssl tls ttfb time"</span></span><br><span class="line">  <span class="attr">command</span> = <span class="string">"curl -sS -o /dev/null --connect-timeout 5 --max-time 20 -w 'IP: %{remote_ip}  HTTP: %{http_code}\\nDNS: %{time_namelookup}s  TCP: %{time_connect}s  TLS: %{time_appconnect}s\\nTTFB: %{time_starttransfer}s  Total: %{time_total}s  Size: %{size_download} bytes\\n'"</span></span><br><span class="line">  <span class="attr">tag</span> = [<span class="string">"网络"</span>, <span class="string">"耗时"</span>]</span><br><span class="line"></span><br><span class="line"><span class="section">[[snippets]]</span></span><br><span class="line">  <span class="attr">description</span> = <span class="string">"哪个进程占了端口 | port listen pid ss"</span></span><br><span class="line">  <span class="attr">command</span> = <span class="string">"ss -lntp"</span></span><br><span class="line">  <span class="attr">tag</span> = [<span class="string">"网络"</span>]</span><br></pre></td></tr></tbody></table></figure>
+
+<p>第一条故意没写网址。还有个细节，开头那条命令里的 <code>\n</code>，到了 TOML 双引号里得写成 <code>\\n</code>。我想让 curl 在<strong>输出结果</strong>时换行，可不想让 Shell 在<strong>收到命令</strong>时就开始换行。</p>
+<p>至于描述里的 <code>ssl</code>，是特意留给那个坚持认为 curl 有个 <code>time_ssl</code> 的人的。</p>
+<p>第二条也是同理。我看见 <code>Address already in use</code> 的第一反应是「谁占了我的端口」，过一会儿才想得起来有个命令叫 <code>ss</code>。所以用 <code>pet new</code> 收藏一条新命令时，我习惯把<strong>刚才为了找到它，在搜索框里敲过的那几个词</strong>也填进描述里。顺手补几个英文单词，还能少切一次输入法。</p>
+<h2 id="让-fzf-把命令藏起来"><a href="#让-fzf-把命令藏起来" class="headerlink" title="让 fzf 把命令藏起来"></a>让 fzf 把命令藏起来</h2><p>片段多了以后，菜单里最占地方的往往是命令本身。尤其是查日志的，前面十几条都是 <code>journalctl</code>，真正用来区分它们的服务名恰好长在了屏幕外面。</p>
+<p>打开 <code>~/.config/pet/config.toml</code>，找到 <code>[General]</code>，<strong>替换</strong>下面几个同名的设置，保留原有的 <code>SnippetFile</code> 等其他项。不要追加第二个 <code>[General]</code>。顺手把 <code>Editor</code> 改成已经装好的编辑器，以后就能直接用 <code>pet edit</code> 和 <code>pet configure</code> 了。</p>
+<figure class="highlight toml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">[General]</span></span><br><span class="line">  <span class="attr">Editor</span> = <span class="string">"vim"</span></span><br><span class="line">  <span class="attr">Color</span> = <span class="literal">true</span></span><br><span class="line">  <span class="attr">Format</span> = <span class="string">"[$description]\t$command\t$tags"</span></span><br><span class="line">  <span class="attr">SelectCmd</span> = <span class="string">"""fzf --ansi --layout=reverse --border --prompt='命令&gt; ' \</span></span><br><span class="line"><span class="string">--delimiter='\t' --with-nth=1,3 \</span></span><br><span class="line"><span class="string">--preview 'echo {2}' --preview-window=down:40%:wrap \</span></span><br><span class="line"><span class="string">--bind='?:toggle-preview'"""</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>这里藏着个挺好用的小把戏。pet 用 Tab 把一条记录隔成三列：描述、命令、标签。fzf 的 <code>--with-nth=1,3</code> 只把第一、三列摆到菜单里，预览里的 <code>{2}</code> 仍然能取到原来那条完整的命令。上下移动光标，底下的预览就跟着换。按 <code>?</code> 还能把它收起来。</p>
+<p>现在在本地试一下：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">pet search</span><br></pre></td></tr></tbody></table></figure>
+
+<p>输入 <code>ttfb</code>，底下应该能看到那条长得离谱的 <code>curl</code>。选中它，回车。终端里会打印出命令本身，既没有发请求，也没有抱怨你没给网址。<code>pet search</code> 只管把选中的命令写到标准输出。接下来这个活儿，恰好是管道最擅长的。</p>
+<h1 id="把管道的另一头接到键盘上"><a href="#把管道的另一头接到键盘上" class="headerlink" title="把管道的另一头接到键盘上"></a>把管道的另一头接到键盘上</h1><p>第一次把 pet 塞进 tmux 的时候，很容易在插件列表里找半天：哪个是 pet？</p>
+<p>一个也不是。刚才在本地敲的那句 <code>pet search</code>，换成让 tmux 在弹窗里敲一遍就行了。连插件管理器都不用装。</p>
+<p>下面从我的 <code>~/.tmux.conf</code> 里摘几段，按顺序放进<strong>本地</strong>的同一个文件就能用。先交代一下键位，免得你跟着按了半天，光标倒是很勤快地跑回了行首。</p>
+<h2 id="先把-Ctrl-a-借给-tmux"><a href="#先把-Ctrl-a-借给-tmux" class="headerlink" title="先把 Ctrl-a 借给 tmux"></a>先把 Ctrl-a 借给 tmux</h2><figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">unbind C-b</span><br><span class="line">set -g prefix C-a</span><br><span class="line">bind C-a send-prefix</span><br><span class="line"></span><br><span class="line">bind e new-window -n "tmux.conf" "\${EDITOR:-vim} ~/.tmux.conf"</span><br><span class="line">bind r source-file ~/.tmux.conf \; display-message "配置已重载"</span><br></pre></td></tr></tbody></table></figure>
+
+<p>下文写 <code>Ctrl-a p</code>，意思是按下 <code>Ctrl-a</code>，松开，再按小写 <code>p</code>。如果你习惯了默认的 <code>Ctrl-b</code>，跳过头三行，后面把前缀换回去就好。</p>
+<p>至于原来用 <code>Ctrl-a</code> 跳到行首的朋友（比如我），现在得连按两次。第一下叫醒 tmux，第二下告诉它：「没叫你，找里面那位。」</p>
+<h2 id="小写-p-找命令，大写-P-翻旧账"><a href="#小写-p-找命令，大写-P-翻旧账" class="headerlink" title="小写 p 找命令，大写 P 翻旧账"></a>小写 p 找命令，大写 P 翻旧账</h2><figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">bind p send-keys C-u \; \</span><br><span class="line">       display-popup -E -w 80% -h 70% "pet search | tmux load-buffer -b petbuf -" \; \</span><br><span class="line">       paste-buffer -b petbuf -d</span><br><span class="line"></span><br><span class="line">bind P choose-buffer -Z</span><br></pre></td></tr></tbody></table></figure>
+
+<p><code>Ctrl-a p</code> 原本是切到上一个窗口，我把它让给了 pet。按下去以后，tmux 开个占八成宽、七成高的弹窗。里面这条管道值得单独拎出来看看：</p>
+<figure class="highlight sh"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">pet search | tmux load-buffer <span class="attr">-b</span> petbuf -</span><br></pre></td></tr></tbody></table></figure>
+
+<p>还记得刚才 <code>pet search</code> 打印出来的那一长串 <code>curl</code> 吗？这回管道右边的 <code>load-buffer</code> 从标准输入（最后那个 <code>-</code>）接住它，放进 tmux 自己的 <code>petbuf</code>。弹窗里的命令结束，<code>-E</code> 让弹窗关掉，tmux 接着执行 <code>paste-buffer</code>，把内容贴回窗格，贴完用 <code>-d</code> 删掉这个临时缓冲区。</p>
+<p>所以 <code>Ctrl-a P</code>（大写）打开的是 tmux 里还留着的复制记录，不是又一份 pet 收藏夹。刚才从工单复制到系统剪贴板的 URL 也没被这条管道碰过。</p>
+<p>这里有个很个人的习惯：开头的 <code>send-keys C-u</code>。我经常敲了半截 <code>curl -sS</code> 才想起来自己存过。在 Bash 默认键位下，<code>Ctrl-u</code> 会把光标到行首的字删掉，省得拼出两条 <code>curl</code>。坏处是进菜单逛一圈，按 Esc 空手而归，那半截也没了。舍不得的话，把第一行改成 <code>bind p \</code>，后两行照旧，命令就会插在光标处。</p>
+<h2 id="两台机器，何必来回登录"><a href="#两台机器，何必来回登录" class="headerlink" title="两台机器，何必来回登录"></a>两台机器，何必来回登录</h2><p>前面说要对比两台机器的 DNS 耗时。第一台测完退出，登录第二台，测完忽然想看看第一台解析到了哪个 IP。好，又得回去请第一台出来一趟。</p>
+<p>这种时候我更愿意让它俩并排坐着。把这段也加进 <code>~/.tmux.conf</code>：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">set -g mouse on</span><br><span class="line">set -g base-index 1</span><br><span class="line">set -g renumber-windows on</span><br><span class="line">set -g history-limit 100000</span><br><span class="line"></span><br><span class="line">bind c new-window -c "#{pane_current_path}"</span><br><span class="line">bind | split-window -h -c "#{pane_current_path}"</span><br><span class="line">bind - split-window -v -c "#{pane_current_path}"</span><br><span class="line"></span><br><span class="line">bind h select-pane -L</span><br><span class="line">bind j select-pane -D</span><br><span class="line">bind k select-pane -U</span><br><span class="line">bind l select-pane -R</span><br><span class="line"></span><br><span class="line">bind -n S-Left  previous-window</span><br><span class="line">bind -n S-Right next-window</span><br></pre></td></tr></tbody></table></figure>
+
+<h2 id="没有两台服务器，怎么试？"><a href="#没有两台服务器，怎么试？" class="headerlink" title="没有两台服务器，怎么试？"></a>没有两台服务器，怎么试？</h2><p>先不连服务器。把上面三个标着 <code>tmux</code> 的配置块放进 <code>~/.tmux.conf</code>，另开一个<strong>不在 tmux 里的本地终端</strong>，启动一个独立的 tmux 服务：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">tmux <span class="attr">-L</span> pet-demo <span class="attr">-f</span> ~/.tmux.conf new <span class="attr">-s</span> work</span><br></pre></td></tr></tbody></table></figure>
+
+<p><code>-L pet-demo</code> 把这次练习和日常用的 tmux 分开。按 <code>Ctrl-a r</code> 应该能看到「配置已重载」。以后按 <code>Ctrl-a e</code> 就能在新窗口编辑配置，保存退出，再按 <code>Ctrl-a r</code> 重载。只改了 pet 的片段倒不用重载，下次按 <code>Ctrl-a p</code> 就能搜到。</p>
+<ol>
+<li>按 <code>Ctrl-a |</code> 左右分屏，再按 <code>Ctrl-a h</code> 回到左边。两个窗格都是本地 Shell，先让它俩客串一下服务器。</li>
+<li>按 <code>Ctrl-a p</code>，输入 <code>ttfb</code>。确认预览里有 <code>%{time_starttransfer}</code>，按一次回车。此时 <code>curl</code> 应当停在提示符后面等你补网址。要是已经报了 <code>no URL specified</code>，先检查片段里的 <code>\\n</code> 有没有少写一个反斜杠。</li>
+<li>补一个空格和 <code>'https://example.com/'</code>，再按回车。能访问该站点时应该看到 <code>IP</code>、<code>HTTP</code>、<code>DNS</code>、<code>TCP</code>、<code>TLS</code>、<code>TTFB</code>、<code>Total</code> 和 <code>Size</code>。数字取决于你的网络，不需要凑够开头那两秒。</li>
+<li>按 <code>Ctrl-a l</code> 到右边，重复一遍。再按 <code>Ctrl-a p</code> 搜 <code>port</code>，等预览换成 <code>ss -lntp</code> 再按回车。手比搜索结果快的时候，真有可能把上一条 <code>curl</code> 又请回来。确认这次填进来的是 <code>ss -lntp</code>，按 <code>Ctrl-c</code> 清掉它就行，Mac 上不用特意找个 <code>ss</code>。</li>
+</ol>
+<p>没有外网也能试粘贴：第三步把网址换成 <code>'file:///etc/hosts'</code>。这时 HTTP 状态是 <code>000</code>，没有网络握手，重点看 <code>Size</code> 是否大于零。能从家门口拿到的东西，就别劳烦 DNS 跑一趟了。</p>
+<p>试完在两个窗格里各执行一次 <code>exit</code> 就能结束演示。日常新开服务直接 <code>tmux new -s work</code> 即可；如果平时用的 tmux 已经在运行，在它的本地窗格里执行 <code>tmux source-file ~/.tmux.conf</code>。</p>
+<h2 id="先在本地开-tmux，再从窗格里连-JumpServer"><a href="#先在本地开-tmux，再从窗格里连-JumpServer" class="headerlink" title="先在本地开 tmux，再从窗格里连 JumpServer"></a>先在本地开 tmux，再从窗格里连 JumpServer</h2><p>如果刚才已经退出了演示，在本地终端（Windows 下用 WSL）运行 <code>tmux new -As work</code>，有 <code>work</code> 会话就接着用，没有就新建。已经在本地 tmux 里了？那就不用再套一层。</p>
+<p><strong>接下来的 <code>ssh</code> 命令要在这个 tmux 窗格里敲。</strong> 要是顺手另开了一个终端标签页去连 JumpServer，回头再按 <code>Ctrl-a p</code>，隔壁的 tmux 可听不见。</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 在本地 tmux 窗格里执行，用户名、地址和端口换成管理员提供的值</span></span><br><span class="line">ssh <span class="attr">-p</span> 2222 用户名@跳板机地址</span><br></pre></td></tr></tbody></table></figure>
+
+<p>登录后在 JumpServer 的资产列表里选第一台机器，等目标机的 Shell 提示符出现。如果可以直连，就在同一个本地窗格里改用 <code>ssh 用户名@目标机地址</code>。开头的 <code>192.0.2.10</code> 是文档示例地址，别等它给你开门。</p>
+<p>这时按 <code>Ctrl-a |</code>（通常是 <code>Ctrl-a</code> 松开，再按 <code>Shift-\</code>），右边会多出一个**本地 Shell**。<code>#{pane_current_path}</code> 继承的是本地工作目录，没把左边的 SSH 连接也克隆一份。正好，在右边的窗格里再执行一次上面的 <code>ssh</code> 命令，选第二台资产。</p>
+<p>现在按 <code>Ctrl-a h</code> 回到左边，确认已经到了目标机的 Shell 提示符，按 <code>Ctrl-a p</code>。如果弹窗一闪就没了，先按 <code>Ctrl-a c</code> 开一个本地窗口，跑 <code>command -v pet</code>、<code>command -v fzf</code> 和 <code>pet search</code>，确认 tmux 里能找到这两个程序。别急着去远端装软件。</p>
+<p>先搜 <code>ttfb</code>，回车。在命令末尾补一个空格，打个单引号，粘贴工单里的 URL，再补上另一半单引号。这样 URL 里常见的 <code>&amp;</code> 就不会被 Shell 当成「前面那段放到后台跑」。拿这个地址试试，末尾应该长这样：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">... <span class="string">'https://example.com/?page=1&amp;size=20'</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>确认后回车执行。再按 <code>Ctrl-a l</code> 到右边，还是 <code>Ctrl-a p</code>、<code>ttfb</code>、回车，补上同一个 URL。两份结果并排摆好，这下总算能看出那两秒钟到底花在哪儿了。</p>
+<p>如果屏幕太窄，DNS 和 TCP 挤在第一行，TLS 委委屈屈地掉到了下一行，按 <code>Ctrl-a z</code> 把当前窗格临时放大，再按一次就还原。这是 tmux 自带的，不用写进配置。或者一开始就按 <code>Ctrl-a -</code> 上下分屏，用 <code>Ctrl-a j</code> 往下、<code>Ctrl-a k</code> 往上切。</p>
+<p>至于被 pet 抢了饭碗的「上一个窗口」，上面最后两行给它安排了新工作：<code>Shift-左</code> 和 <code>Shift-右</code> 前后切窗口。<code>bind -n</code> 的意思是这两个键不用先按 <code>Ctrl-a</code>。</p>
+<p>要是接下来想查谁占着 8080 端口，同一个快捷键，改搜 <code>port</code>，在填好的 <code>ss -lntp</code> 后面补上 <code> 'sport = :8080'</code> 就行。这条需要目标机有 <code>ss</code>。菜单能跟着你走，Linux 的命令可不会因此变成 macOS 自带的命令。</p>
+<p>最后提醒一句，tmux 分不清你面前是 Shell、Vim 还是 JumpServer 的资产搜索框。这份配置没有替你按回车，但粘贴的内容本身如果带换行，也可能提交命令。先拿普通的单行命令试，别上来就喂它一整段脚本。</p>
+<h1 id="换台电脑，菜单也得跟着走"><a href="#换台电脑，菜单也得跟着走" class="headerlink" title="换台电脑，菜单也得跟着走"></a>换台电脑，菜单也得跟着走</h1><p>到这里，换台服务器已经不用操心了。换台自己的电脑呢？</p>
+<p>重新装三个程序倒快。可要我重新回忆一遍，当初是用哪些错误的关键词才搜到了正确的命令……这多少有点为难我。</p>
+<p>我用 <span class="exturl" data-url="aHR0cHM6Ly93d3cuY2hlem1vaS5pby8=">chezmoi<i class="fa fa-external-link-alt"></i></span> 管理 dotfiles。上面这套菜单只牵涉三个文件：tmux 的快捷键、pet 里给 fzf 排的版，以及最值钱的那份 <code>snippet.toml</code>。fzf 自己连份配置文件都没分到。</p>
+<p>第一次用 chezmoi，可以先建个本地仓库，把这三个文件收进去：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">chezmoi init</span><br><span class="line">chezmoi add ~/.tmux.conf ~/.config/pet/config.toml ~/.config/pet/snippet.toml</span><br><span class="line">chezmoi <span class="built_in">cd</span></span><br><span class="line">git status <span class="attr">--short</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p><code>chezmoi cd</code> 会打开一个位于源目录的 Shell。这里是个普通的 Git 仓库。检查一下准备提交的内容，尤其是 pet 配置里的令牌和命令里顺手写进去的密码。确认干净以后，提交并推送到自己的 dotfiles 仓库，<code>exit</code> 就回到了原来的 Shell。</p>
+<p>还有一个容易漏掉的地方：<code>pet configure</code> 生成的 <code>SnippetFile</code> 可能是绝对路径。要是两台电脑的家目录不同，照搬过去，pet 就会在新电脑上四处打听旧电脑的主人住哪儿。可以让 chezmoi 在应用时替你填：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">chezmoi chattr +template ~/.config/pet/config.toml</span><br><span class="line">chezmoi edit ~/.config/pet/config.toml</span><br></pre></td></tr></tbody></table></figure>
+
+<p>把源文件里原来的 <code>SnippetFile</code> 那一行换成下面这行，保存后运行 <code>chezmoi diff</code> 确认路径，再用 <code>chezmoi apply ~/.config/pet/config.toml</code> 应用。记得把模板的改动也提交到仓库。</p>
+<figure class="highlight toml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">SnippetFile</span> = <span class="string">"{{ .chezmoi.homeDir }}/.config/pet/snippet.toml"</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>换到新电脑，装好这几个工具，把下面的示例地址换成自己的仓库地址：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">chezmoi init https://github.com/your-name/dotfiles.git</span><br><span class="line">chezmoi diff</span><br><span class="line">chezmoi apply</span><br></pre></td></tr></tbody></table></figure>
+
+<p>日后最常用的反倒是另一条命令。每次 <code>pet new</code> 或 <code>pet edit</code> 改的是家目录里的片段文件，想把新菜也带走，得记得往仓库里收一次：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">chezmoi add ~/.config/pet/snippet.toml</span><br></pre></td></tr></tbody></table></figure>
+
+<p>提交、推送以后，另一台电脑上用 <code>chezmoi update</code> 拉取并应用。记不清方向时，想想你刚刚改的是哪一份：家目录里这份更新，用 <code>add</code> 收进去；仓库里这份更新，用 <code>apply</code> 放出来。</p>
+<p>至于第一条该往 pet 里放什么，我倒觉得用不着到处找别人整理好的「运维常用命令大全」。</p>
+<p>等哪天你对着终端嘀咕了一句「我昨天明明敲过这条命令」，把它找出来，敲对，趁还没忘，<code>pet new</code>。</p>
+<p>对了，刚才搜错的那个词也带上。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>Deconf
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://deconf.xyz/2026/12/22/terminal_tips/" title="我有特别的终端使用技巧">https://deconf.xyz/2026/12/22/terminal_tips/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <span class="exturl" data-url="aHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LW5jLW5kLzQuMC9kZWVkLnpo"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-ND</span> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/tmux/" rel="tag"># tmux</a>
+              <a href="/tags/fzf/" rel="tag"># fzf</a>
+              <a href="/tags/pet/" rel="tag"># pet</a>
+              <a href="/tags/chezmoi/" rel="tag"># chezmoi</a>
+              <a href="/tags/terminal/" rel="tag"># terminal</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2025/09/23/cv-latex/" rel="prev" title="cv-latex">
+                  <i class="fa fa-angle-left"></i> cv-latex
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    
+  <div class="comments" id="disqus_thread">
+    <noscript>Please enable JavaScript to view the comments powered by Disqus.</noscript>
+  </div>
+  
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2019 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="user"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Deconf</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">24k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">1:27</span>
+  </span>
+</div>
+  <div class="powered-by">由 <span class="exturl" data-url="aHR0cHM6Ly9oZXhvLmlv">Hexo</span> & <span class="exturl" data-url="aHR0cHM6Ly90aGVtZS1uZXh0LmpzLm9yZw==">NexT.Gemini</span> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+  <span class="exturl github-corner" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmY=" title="在 GitHub 上关注我" aria-label="在 GitHub 上关注我"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></span>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="disqus" type="application/json">{"enable":true,"shortname":"de-conf","count":false,"i18n":{"disqus":"disqus"}}</script>
+<script src="/js/third-party/comments/disqus.js" defer></script>
+
+</body>
+</html>

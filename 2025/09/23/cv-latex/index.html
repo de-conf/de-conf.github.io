@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+  <link rel="preload" href="/css/main.css" as="style">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="apple-touch-icon" sizes="180x180" href="/image/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/image/mstile-150x150.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/image/favicon-16x16.png">
+  <link rel="mask-icon" href="/image/safari-pinned-tab.svg" color="#222">
+  <link rel="manifest" href="/image/android-chrome-192x192.png">
+  <meta name="google-site-verification" content="-qqAfP7661k-hcnJh2o1OiPyeopQZ54gRCAj-ZGqwhI">
+  <meta name="baidu-site-verification" content="mkLR55qTL0">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.css" integrity="sha256-mdaMxrItEW6hMIVJJNPKuX0B7KCSJQVEv3mVY4N2we4=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/themes/blue/pace-theme-minimal.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/pace.min.js" integrity="sha256-gqd7YTjg/BtfqWSwsJOvndl0Bxc8gFImLEkXQT8+qj0=" crossorigin="anonymous" defer></script>
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"deconf.xyz","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":true,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":true,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="在 PDF 中嵌入自身的 MD5前段时间折腾了一下简历模板，顺手做了一个比较有意思的功能：生成出来的 PDF 末页会打印出它自身的 MD5 值，而且这个值与 md5sum 算出来的完全一致。 从直觉上看这是矛盾的：要先算出 PDF 的 MD5，再把 MD5 写进 PDF；写进去之后文件内容变了，MD5 也跟着变了。这就像“这是一个假命题”一样，是一个自指问题。 正常情况下确实无解，但借助 MD5">
+<meta property="og:type" content="article">
+<meta property="og:title" content="cv-latex">
+<meta property="og:url" content="https://deconf.xyz/2025/09/23/cv-latex/index.html">
+<meta property="og:site_name" content="尘埃">
+<meta property="og:description" content="在 PDF 中嵌入自身的 MD5前段时间折腾了一下简历模板，顺手做了一个比较有意思的功能：生成出来的 PDF 末页会打印出它自身的 MD5 值，而且这个值与 md5sum 算出来的完全一致。 从直觉上看这是矛盾的：要先算出 PDF 的 MD5，再把 MD5 写进 PDF；写进去之后文件内容变了，MD5 也跟着变了。这就像“这是一个假命题”一样，是一个自指问题。 正常情况下确实无解，但借助 MD5">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://deconf.xyz/2025/09/23/cv-latex/hashquine-card.png">
+<meta property="og:image" content="https://deconf.xyz/2025/09/23/cv-latex/resume-preview.png">
+<meta property="article:published_time" content="2025-09-23T07:35:57.000Z">
+<meta property="article:modified_time" content="2026-12-22T08:59:26.000Z">
+<meta property="article:author" content="Deconf">
+<meta property="article:tag" content="Latex,PDF,MD5">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://deconf.xyz/2025/09/23/cv-latex/hashquine-card.png">
+
+
+<link rel="canonical" href="https://deconf.xyz/2025/09/23/cv-latex/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://deconf.xyz/2025/09/23/cv-latex/","path":"2025/09/23/cv-latex/","title":"cv-latex"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>cv-latex | 尘埃</title>
+  
+
+
+
+  <script data-pjax defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{&quot;token&quot;: &quot;0091eed29aa44b9d974ccac11231cd72&quot;}'></script>
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/next-theme-pjax/0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.umd.js" integrity="sha256-QnJV4HT5r8i89ovZGRD86iynZqHerEbT2xt69vDM36I=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script><script src="/js/pjax.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+  <script src="/js/third-party/pace.js" defer></script>
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+<link rel="alternate" href="/atom.xml" title="尘埃" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">尘埃</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">一万年太久  <br> 只争朝夕</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-服务"><a href="/service/" rel="section"><i class="fa fa-server fa-fw"></i>服务</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-sitemap"><a href="/sitemap.xml" rel="section"><i class="fa fa-sitemap fa-fw"></i>站点地图</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%9C%A8-PDF-%E4%B8%AD%E5%B5%8C%E5%85%A5%E8%87%AA%E8%BA%AB%E7%9A%84-MD5"><span class="nav-number">1.</span> <span class="nav-text">在 PDF 中嵌入自身的 MD5</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#0x00-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF-MD5-%E8%87%AA%E5%BC%95%E7%94%A8"><span class="nav-number">2.</span> <span class="nav-text">0x00. 为什么是 MD5 自引用</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#0x01-%E5%8E%9F%E7%90%86%EF%BC%9AMD5-%E7%A2%B0%E6%92%9E%E4%B8%8E%E8%87%AA%E5%BC%95%E7%94%A8"><span class="nav-number">3.</span> <span class="nav-text">0x01. 原理：MD5 碰撞与自引用</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%87%AA%E6%8C%87%E9%97%AE%E9%A2%98"><span class="nav-number">3.1.</span> <span class="nav-text">1. 自指问题</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-Merkle%E2%80%93Damgard-%E4%B8%8E-UniColl-%E7%A2%B0%E6%92%9E%E5%9D%97"><span class="nav-number">3.2.</span> <span class="nav-text">2. Merkle–Damgård 与 UniColl 碰撞块</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-512-%E4%B8%AA%E5%BC%80%E5%85%B3%E6%80%8E%E4%B9%88%E5%AF%B9%E5%BA%94-32-%E4%BD%8D-MD5"><span class="nav-number">3.3.</span> <span class="nav-text">3. 512 个开关怎么对应 32 位 MD5</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E8%87%AA%E5%BC%95%E7%94%A8%E7%9A%84%E9%97%AD%E7%8E%AF"><span class="nav-number">3.4.</span> <span class="nav-text">4. 自引用的闭环</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#0x02-%E5%9C%A8%E7%AE%80%E5%8E%86%E6%A8%A1%E6%9D%BF%E4%B8%AD%E7%9A%84%E5%85%B7%E4%BD%93%E5%AE%9E%E7%8E%B0"><span class="nav-number">4.</span> <span class="nav-text">0x02. 在简历模板中的具体实现</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E6%9C%AB%E9%A1%B5%E9%A2%84%E7%95%99-MD5-%E6%A0%87%E8%AE%B0"><span class="nav-number">4.1.</span> <span class="nav-text">1. 末页预留 MD5 标记</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E7%94%9F%E6%88%90-MD5-%E5%AD%97%E7%AC%A6%E6%9D%A1%E5%B8%A6"><span class="nav-number">4.2.</span> <span class="nav-text">2. 生成 MD5 字符条带</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E9%87%8D%E5%86%99-PDF-%E7%BB%93%E6%9E%84"><span class="nav-number">4.3.</span> <span class="nav-text">3. 重写 PDF 结构</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E8%AE%A1%E7%AE%97-MD5-%E5%B9%B6%E8%AE%BE%E7%BD%AE%E5%BC%80%E5%85%B3"><span class="nav-number">4.4.</span> <span class="nav-text">4. 计算 MD5 并设置开关</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#0x03-%E9%A2%84%E7%A2%B0%E6%92%9E%E6%96%87%E4%BB%B6%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E8%83%BD%E5%BF%AB%E9%80%9F%E6%9E%84%E5%BB%BA"><span class="nav-number">5.</span> <span class="nav-text">0x03. 预碰撞文件：为什么能快速构建</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E9%A2%84%E8%AE%A1%E7%AE%97%E7%A2%B0%E6%92%9E%E6%A8%A1%E6%9D%BF"><span class="nav-number">5.1.</span> <span class="nav-text">1. 预计算碰撞模板</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E6%97%A5%E5%B8%B8%E5%BF%AB%E9%80%9F%E6%9E%84%E5%BB%BA"><span class="nav-number">5.2.</span> <span class="nav-text">2. 日常快速构建</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E9%9C%80%E8%A6%81%E8%87%AA%E5%B7%B1%E7%94%9F%E6%88%90%E7%A2%B0%E6%92%9E%E6%96%87%E4%BB%B6%E6%97%B6"><span class="nav-number">5.3.</span> <span class="nav-text">3. 需要自己生成碰撞文件时</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#0x04-CI-%E4%B8%AD%E7%9A%84%E9%AA%8C%E8%AF%81"><span class="nav-number">6.</span> <span class="nav-text">0x04. CI 中的验证</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#0x05-%E6%8E%A8%E8%8D%90%E6%88%91%E7%9A%84-LaTeX-%E7%AE%80%E5%8E%86%E6%A8%A1%E6%9D%BF"><span class="nav-number">7.</span> <span class="nav-text">0x05. 推荐我的 LaTeX 简历模板</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%B3%A8%E6%84%8F"><span class="nav-number">8.</span> <span class="nav-text">注意</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%8F%82%E8%80%83"><span class="nav-number">9.</span> <span class="nav-text">参考</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Deconf"
+      src="/image/android-chrome-512x512.png">
+  <p class="site-author-name" itemprop="name">Deconf</p>
+  <div class="site-description" itemprop="description">个人笔记</div>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmY=" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;de-conf"><i class="fab fa-github fa-fw"></i>GitHub</span>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:mail@deconf.xyz" title="E-Mail → mailto:mail@deconf.xyz" rel="noopener me"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+      <span class="links-of-author-item">
+        <span class="exturl" data-url="aHR0cHM6Ly90Lm1lL2RlX2NvbmY=" title="Telegram → https:&#x2F;&#x2F;t.me&#x2F;de_conf"><i class="fab fa-telegram fa-fw"></i>Telegram</span>
+      </span>
+      <span class="links-of-author-item">
+        <a href="/atom.xml" title="RSS → &#x2F;atom.xml" rel="noopener me"><i class="fa fa-rss fa-fw"></i>RSS</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <span class="exturl cc-opacity" data-url="aHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LW5jLW5kLzQuMC9kZWVkLnpo"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_nd.svg" alt="Creative Commons"></span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://deconf.xyz/2025/09/23/cv-latex/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/image/android-chrome-512x512.png">
+      <meta itemprop="name" content="Deconf">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="尘埃">
+      <meta itemprop="description" content="个人笔记">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="cv-latex | 尘埃">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          cv-latex
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2025-09-23 15:35:57" itemprop="dateCreated datePublished" datetime="2025-09-23T15:35:57+08:00">2025-09-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-22 16:59:26" itemprop="dateModified" datetime="2026-12-22T16:59:26+08:00">2026-12-22</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/latex/" itemprop="url" rel="index"><span itemprop="name">latex</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>3.4k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>12 分钟</span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1 id="在-PDF-中嵌入自身的-MD5"><a href="#在-PDF-中嵌入自身的-MD5" class="headerlink" title="在 PDF 中嵌入自身的 MD5"></a>在 PDF 中嵌入自身的 MD5</h1><p>前段时间折腾了一下简历模板，顺手做了一个比较有意思的功能：<strong>生成出来的 PDF 末页会打印出它自身的 MD5 值，而且这个值与 <code>md5sum</code> 算出来的完全一致。</strong></p>
+<p>从直觉上看这是矛盾的：要先算出 PDF 的 MD5，再把 MD5 写进 PDF；写进去之后文件内容变了，MD5 也跟着变了。这就像“这是一个假命题”一样，是一个自指问题。</p>
+<p>正常情况下确实无解，但借助 MD5 碰撞（UniColl）可以构造出一种 <strong>hashquine</strong>：文件里预先放置很多“碰撞开关”，每一个开关无论选哪个分支，文件最终的 MD5 都相同；于是可以先用普通方式渲染文件、算出 MD5，再根据 MD5 的 32 位十六进制值去设置这些开关，让页面渲染出相同的数字，而 MD5 保持不变。</p>
+<span id="more"></span>
+
+<h1 id="0x00-为什么是-MD5-自引用"><a href="#0x00-为什么是-MD5-自引用" class="headerlink" title="0x00. 为什么是 MD5 自引用"></a>0x00. 为什么是 MD5 自引用</h1><p>普通的完整性校验写法是：</p>
+<ol>
+<li>生成 PDF；</li>
+<li>计算 <code>md5sum resume.pdf</code>；</li>
+<li>把结果发到另一个地方，或者额外生成一个 <code>.md5</code> 文件。</li>
+</ol>
+<p>这样能校验，但校验值不在文件内部。如果能让 PDF 自己显示自己的 MD5，收到文件的人只要执行：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">md5sum</span> resume-zh.pdf</span><br></pre></td></tr></tbody></table></figure>
+
+<p>然后对照 PDF 末页显示的字符串，就能判断文件是否被改动。当然，这只是可读性/趣味性演示；从安全角度来说 MD5 已经不安全，真正的防篡改应该使用数字签名，或者把哈希发布到可信位置。后面也会再说明。</p>
+<h1 id="0x01-原理：MD5-碰撞与自引用"><a href="#0x01-原理：MD5-碰撞与自引用" class="headerlink" title="0x01. 原理：MD5 碰撞与自引用"></a>0x01. 原理：MD5 碰撞与自引用</h1><h2 id="1-自指问题"><a href="#1-自指问题" class="headerlink" title="1. 自指问题"></a>1. 自指问题</h2><p>设文件内容为 <code>F</code>，MD5 为：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">H = MD5(F)</span><br></pre></td></tr></tbody></table></figure>
+
+<p>如果直接把 <code>H</code> 写到文件里，新文件变成 <code>F' = F || H</code>，那么：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">MD5(F') != H</span><br></pre></td></tr></tbody></table></figure>
+
+<p>因为 <code>H</code> 自身也参与了哈希计算。要打破这个循环，必须让 <strong>写入 <code>H</code> 这个动作不改变文件的 MD5</strong>。也就是说，文件里需要存在一些可以自由切换、但切换前后 MD5 完全相同的字节位置。</p>
+<h2 id="2-Merkle–Damgard-与-UniColl-碰撞块"><a href="#2-Merkle–Damgard-与-UniColl-碰撞块" class="headerlink" title="2. Merkle–Damgård 与 UniColl 碰撞块"></a>2. Merkle–Damgård 与 UniColl 碰撞块</h2><p>MD5 是典型的 Merkle–Damgård 结构：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">message -&gt; 按 64 字节分块 -&gt; 每块与 128 位状态做压缩 -&gt; padding -&gt; 最终摘要</span><br></pre></td></tr></tbody></table></figure>
+
+<p>所谓 MD5 碰撞，就是找到两段不同内容 <code>A</code> 和 <code>B</code>，使得它们经过压缩函数后得到相同的 128 位内部状态。这样从该状态继续拼接任何相同的后缀 <code>S</code>，结果仍然相同：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">MD5(P || A || S) = MD5(P || B || S)</span><br></pre></td></tr></tbody></table></figure>
+
+<p>UniColl（Universal Collision）可以针对一个固定前缀 <code>P</code> 构造一对等长的 128 字节碰撞后缀 <code>A</code>、<code>B</code>，使得：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">MD5(P || A) = MD5(P || B)</span><br></pre></td></tr></tbody></table></figure>
+
+<p>把这个过程重复 512 次，每次都基于前面已经生成的前缀继续构造一对新的 <code>A_i</code> / <code>B_i</code>，就会得到 512 个可以独立切换的碰撞块：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">P = prefix || [A_1 or B_1] || [A_2 or B_2] || ... || [A_512 or B_512]</span><br></pre></td></tr></tbody></table></figure>
+
+<p>因为每个块切换后 MD5 内部状态不变，所以：</p>
+<ul>
+<li>512 个块任意组合，共有 <code>2^512</code> 种不同的文件字节；</li>
+<li>它们的 MD5 全部相同；</li>
+<li>但页面渲染出来的内容可以随组合不同而不同。</li>
+</ul>
+<p>这就是 hashquine 的核心。</p>
+<h2 id="3-512-个开关怎么对应-32-位-MD5"><a href="#3-512-个开关怎么对应-32-位-MD5" class="headerlink" title="3. 512 个开关怎么对应 32 位 MD5"></a>3. 512 个开关怎么对应 32 位 MD5</h2><p>MD5 的十六进制表示一共 32 个字符，每个字符有 16 种可能（<code>0</code> ~ <code>f</code>）：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">MD5: 0123456789abcdef0123456789abcdef</span><br><span class="line">     ^                  ^</span><br><span class="line">     32 个十六进制字符，每个字符 16 种取值</span><br></pre></td></tr></tbody></table></figure>
+
+<p>于是需要：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">32 个字符 × 16 种候选值 = 512 个开关</span><br></pre></td></tr></tbody></table></figure>
+
+<p>在 PDF 中，这 512 个开关被藏在预先准备好的 32 张 JPEG 图像里，通过 JPEG 注释长度以及后面 3 字节的补偿值来切换，每个开关对应一个候选图层的显隐。渲染时把 32 个十六进制字符的 16 层候选字形叠在一起，根据开关状态只让其中一个正确字符显示出来，于是页面上最终出现的就是 32 位 MD5 字符串。</p>
+<h2 id="4-自引用的闭环"><a href="#4-自引用的闭环" class="headerlink" title="4. 自引用的闭环"></a>4. 自引用的闭环</h2><p>流程是这样的：</p>
+<ol>
+<li>先用 XeLaTeX 编译出普通 PDF，末页预留一个特殊标记：<br><code>\special{pdf:content /ResumeHash MP}</code>；</li>
+<li>构建脚本把普通 PDF 的页面、字体、链接等对象重写到带有 512 个碰撞开关的前缀之后，并把标记替换成绘制 MD5 字符条带的 XObject；</li>
+<li>计算当前完整 PDF 的 MD5，得到字符串 <code>H</code>；</li>
+<li>根据 <code>H</code> 的 32 个十六进制字符，把 512 个开关设置成对应状态；</li>
+<li>因为切换开关不改变 MD5，最终文件的 MD5 仍然等于步骤 3 算出的 <code>H</code>，而 PDF 上显示出来的字符正好也是 <code>H</code>。</li>
+</ol>
+<p>这样就实现了：<strong>显示的 MD5 == 文件自身的 MD5</strong>。</p>
+<p><img src="/2025/09/23/cv-latex/hashquine-card.png" loading="lazy"></p>
+<h1 id="0x02-在简历模板中的具体实现"><a href="#0x02-在简历模板中的具体实现" class="headerlink" title="0x02. 在简历模板中的具体实现"></a>0x02. 在简历模板中的具体实现</h1><p>我的简历项目在 <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmYvcmVzdW1l">de-conf/resume<i class="fa fa-external-link-alt"></i></span>，核心的 PDF 后处理脚本是 <code>md5-hashquine/build.py</code>。</p>
+<h2 id="1-末页预留-MD5-标记"><a href="#1-末页预留-MD5-标记" class="headerlink" title="1. 末页预留 MD5 标记"></a>1. 末页预留 MD5 标记</h2><p>在 <code>resume-zh.tex</code> 的最后页脚注中，预留了一个固定宽度的盒子：</p>
+<figure class="highlight tex"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">\renewcommand</span>*{<span class="keyword">\lastPageNote</span>}{<span class="comment">%</span></span><br><span class="line">  <span class="keyword">\setlength</span>{<span class="keyword">\fboxsep</span>}{2pt}<span class="comment">%</span></span><br><span class="line">  This resume's MD5:<span class="keyword">\enspace</span><span class="keyword">\colorbox</span>{accentcolor!6}{<span class="comment">%</span></span><br><span class="line">    <span class="keyword">\makebox</span>[160bp][l]{<span class="keyword">\rule</span>[-2bp]{0pt}{10bp}<span class="comment">%</span></span><br><span class="line">      <span class="keyword">\special</span>{pdf:content /ResumeHash MP}}}<span class="comment">%</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p>XeLaTeX 会把 <code>\special{pdf:content /ResumeHash MP}</code> 原样写进 PDF 最后页的 content stream。构建脚本读取 PDF 后，会查找 <code>/ResumeHash MP</code> 这个标记；要求它恰好出现一次，然后把它替换成 <code>/ResumeHash Do</code>。</p>
+<h2 id="2-生成-MD5-字符条带"><a href="#2-生成-MD5-字符条带" class="headerlink" title="2. 生成 MD5 字符条带"></a>2. 生成 MD5 字符条带</h2><p><code>build.py</code> 中 <code>ResumeWriter.hash_strip()</code> 负责生成显示条带：</p>
+<ul>
+<li>用 <code>fc-match</code> 找到 <code>IBM Plex Mono</code> 字体；</li>
+<li>读取 32 个 JPEG 图像的像素签名，用于区分 <code>0</code> ~ <code>9</code>、<code>a</code> ~ <code>f</code> 共 16 个字符；</li>
+<li>构造透明蒙版（SMask），把 32 张图像的像素组合成每个字符的透明度；</li>
+<li>用 <code>fontTools</code> 取出字符轮廓，生成 PDF 的绘制指令；</li>
+<li>最终生成一个 Form XObject <code>/ResumeHash</code>，挂到最后一页的 <code>/Resources</code> 上。</li>
+</ul>
+<p>页面里原本的 <code>/ResumeHash MP</code> 就变成了 <code>/ResumeHash Do</code>，PDF 阅读器打开时会在那个位置渲染出 32 位十六进制字符。</p>
+<h2 id="3-重写-PDF-结构"><a href="#3-重写-PDF-结构" class="headerlink" title="3. 重写 PDF 结构"></a>3. 重写 PDF 结构</h2><p>普通的 <code>pypdf</code> 重写会重新序列化对象，这样会破坏碰撞块的前缀。所以 <code>ResumeWriter</code> 重写了 <code>_write_pdf_structure()</code>：</p>
+<figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">_write_pdf_structure</span>(<span class="params">self, stream</span>):</span><br><span class="line">    stream.<span class="title function_ invoke__">write</span>(<span class="variable language_">self</span>.<span class="property">prefix</span>)</span><br><span class="line">    offsets = [m.<span class="title function_ invoke__">start</span>() <span class="keyword">for</span> m <span class="keyword">in</span> re.<span class="title function_ invoke__">finditer</span>(<span class="string">rb'(?m)^\d+ 0 obj\n'</span>, <span class="variable language_">self</span>.<span class="property">prefix</span>)]</span><br><span class="line">    <span class="keyword">for</span> number, obj <span class="keyword">in</span> <span class="built_in">enumerate</span>(<span class="variable language_">self</span>.<span class="property">_object</span>s[<span class="number">32</span>:], <span class="number">33</span>):</span><br><span class="line">        offsets.<span class="title function_ invoke__">append</span>(stream.<span class="title function_ invoke__">tell</span>())</span><br><span class="line">        stream.<span class="title function_ invoke__">write</span>(<span class="string">f'<span class="subst">{number}</span> 0 obj\n'</span>.<span class="title function_ invoke__">encode</span>())</span><br><span class="line">        obj.<span class="title function_ invoke__">write_to_stream</span>(stream)</span><br><span class="line">        stream.<span class="title function_ invoke__">write</span>(<span class="string">b'\nendobj\n'</span>)</span><br><span class="line">    <span class="keyword">return</span> offsets, [<span class="number">0</span>]</span><br></pre></td></tr></tbody></table></figure>
+
+<p>这里有几个关键点：</p>
+<ul>
+<li>先直接写入预碰撞模板的前缀字节，保证前面这部分一个字节都不变；</li>
+<li>前缀里已经包含了 512 个碰撞块和 32 个 JPEG 对象（对象号 1~32）；</li>
+<li>后面的页面、字体、链接等内容从对象号 33 开始追加；</li>
+<li>代码注释里也写得很直白：<strong>“Re-serializing even one byte before the collisions breaks the prefix.”</strong></li>
+</ul>
+<h2 id="4-计算-MD5-并设置开关"><a href="#4-计算-MD5-并设置开关" class="headerlink" title="4. 计算 MD5 并设置开关"></a>4. 计算 MD5 并设置开关</h2><p>整个 PDF 写完后，计算一次摘要：</p>
+<figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">digest = hashlib.<span class="title function_ invoke__">md5</span>(data).<span class="title function_ invoke__">hexdigest</span>()</span><br></pre></td></tr></tbody></table></figure>
+
+<p>然后遍历 512 个开关位置：</p>
+<figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> i, pos <span class="keyword">in</span> <span class="built_in">enumerate</span>(switches):</span><br><span class="line">    hide = <span class="built_in">int</span>(i % <span class="number">16</span> != <span class="built_in">int</span>(digest[i // <span class="number">16</span>], <span class="number">16</span>))</span><br><span class="line">    delta = hide - data[pos]</span><br><span class="line">    data[pos] = hide</span><br><span class="line">    word = <span class="built_in">memoryview</span>(data)[pos + <span class="number">64</span>:pos + <span class="number">67</span>]</span><br><span class="line">    word[:] = ((<span class="built_in">int</span>.<span class="title function_ invoke__">from_bytes</span>(word, <span class="string">'little'</span>) - delta) % (<span class="number">1</span> &lt;&lt; <span class="number">24</span>)).<span class="title function_ invoke__">to_bytes</span>(<span class="number">3</span>, <span class="string">'little'</span>)</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> hashlib.<span class="title function_ invoke__">md5</span>(data).<span class="title function_ invoke__">hexdigest</span>() != digest:</span><br><span class="line">    sys.<span class="title function_ invoke__">exit</span>(<span class="string">'MD5 collision verification failed'</span>)</span><br></pre></td></tr></tbody></table></figure>
+
+<p>含义是：</p>
+<ul>
+<li><code>i // 16</code> 表示第几个十六进制字符，<code>i % 16</code> 表示该字符的 16 个候选图层之一；</li>
+<li>只有与当前 digest 对应字符匹配的那个图层保留，其余图层隐藏；</li>
+<li>修改开关字节时，按预计算的碰撞对约定同步修改 <code>pos + 64</code> 处的 3 字节长度补偿字段，确保 MD5 不变；</li>
+<li>最后再次计算 MD5，必须和修改前一致，否则直接报错终止。</li>
+</ul>
+<p>构建完成后可以用脚本自带的 <code>--check</code> 校验：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python3 md5-hashquine/build.py <span class="attr">--check</span> resume-zh.pdf</span><br></pre></td></tr></tbody></table></figure>
+
+<p><code>--check</code> 会检查：</p>
+<ul>
+<li>PDF 中是否存在 <code>/ResumeHash</code>；</li>
+<li>512 个开关是否齐全；</li>
+<li>每个开关的状态是否与当前文件的实际 MD5 一致。</li>
+</ul>
+<p>只要改动 PDF 任意一个字节，校验就会失败；CI 中还会专门做反例测试：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cp</span> resume-zh.pdf changed.pdf</span><br><span class="line"><span class="built_in">printf</span> <span class="string">'\n'</span> &gt;&gt; changed.pdf</span><br><span class="line">python md5-hashquine/build.py <span class="attr">--check</span> changed.pdf  <span class="comment"># 应当失败</span></span><br></pre></td></tr></tbody></table></figure>
+
+<h1 id="0x03-预碰撞文件：为什么能快速构建"><a href="#0x03-预碰撞文件：为什么能快速构建" class="headerlink" title="0x03. 预碰撞文件：为什么能快速构建"></a>0x03. 预碰撞文件：为什么能快速构建</h1><p>完整生成 512 组 UniColl 碰撞是非常慢的：需要针对每个前缀运行 HashClash 的 <code>md5_diffpathforward</code> / <code>md5_diffpathconnect</code>，逐组搜索碰撞对，而且断点不能在不同机器之间随便合并。如果在每次 <code>make</code> 或每次 GitHub Actions 构建时都重新搜碰撞，显然不现实。</p>
+<p>所以项目里采用“<strong>一次生成，反复复用</strong>”的方式：</p>
+<h2 id="1-预计算碰撞模板"><a href="#1-预计算碰撞模板" class="headerlink" title="1. 预计算碰撞模板"></a>1. 预计算碰撞模板</h2><p><code>md5-hashquine/optimized.pdf</code> 是提前生成好的预碰撞文件（pre-computed collision template），包含：</p>
+<ul>
+<li>PDF 头部；</li>
+<li>32 个用于绘制 MD5 字符的 JPEG 对象；</li>
+<li>512 个已经验证通过的 UniColl 碰撞开关块。</li>
+</ul>
+<p>旁边还有一个 <code>optimized.sha256</code>，记录模板文件的 SHA-256。<code>build.py</code> 每次使用模板前都会校验：</p>
+<figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">image_prefix</span>():</span><br><span class="line">    data = TEMPLATE.<span class="title function_ invoke__">read_bytes</span>()</span><br><span class="line">    <span class="keyword">if</span> hashlib.<span class="title function_ invoke__">sha256</span>(data).<span class="title function_ invoke__">hexdigest</span>() != TEMPLATE.<span class="title function_ invoke__">with_suffix</span>(<span class="string">'.sha256'</span>).<span class="title function_ invoke__">read_text</span>().<span class="title function_ invoke__">strip</span>():</span><br><span class="line">        sys.<span class="title function_ invoke__">exit</span>(<span class="string">'Unexpected hashquine template SHA-256'</span>)</span><br><span class="line">    <span class="keyword">return</span> data[:<span class="number">225344</span>]</span><br></pre></td></tr></tbody></table></figure>
+
+<p>这里只取前 225344 字节作为前缀（PDF 头 + 32 个 JPEG 对象 + 碰撞块），不包含模板里的示例文档内容。模板一旦生成好，普通构建就不需要 HashClash，只需要读取前缀并追加当前简历的对象。</p>
+<h2 id="2-日常快速构建"><a href="#2-日常快速构建" class="headerlink" title="2. 日常快速构建"></a>2. 日常快速构建</h2><p>有了预碰撞文件之后，日常生成流程就很轻量了：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">make zh</span><br></pre></td></tr></tbody></table></figure>
+
+<p>实际过程是：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">resume-zh.tex</span><br><span class="line">  -&gt; xelatex -&gt; resume-zh.xdv</span><br><span class="line">  -&gt; build.py 调用 xdvipdfmx -E -&gt; 临时 PDF</span><br><span class="line">  -&gt; 重写 PDF 结构 + 注入 MD5 字符条带</span><br><span class="line">  -&gt; 计算 MD5 + 设置 512 个开关</span><br><span class="line">  -&gt; 输出 resume-zh.pdf</span><br><span class="line">  -&gt; build.py --check 自校验</span><br></pre></td></tr></tbody></table></figure>
+
+<p>项目里通过 <code>.latexmkrc</code> 把 <code>xdvipdfmx</code> 替换成了 <code>build.py</code>：</p>
+<figure class="highlight perl"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable">$pdf_mode</span> = <span class="number">5</span>;  <span class="comment"># use xelatex</span></span><br><span class="line"><span class="variable">$xdvipdfmx</span> = <span class="string">'python3 md5-hashquine/build.py %D %O %S'</span></span><br><span class="line">    <span class="keyword">if</span> <span class="keyword">grep</span> { m{(?:^|<span class="regexp">/)resume-zh(?:\.tex)?$} } @ARGV;</span></span><br><span class="line"><span class="regexp">$pdflatex = 'xelatex %O %S';</span></span><br><span class="line"><span class="regexp">$ENV{TEXINPUTS} = ".:fontawesome5:" . ($ENV{TEXINPUTS} /</span>/ <span class="string">""</span>);</span><br></pre></td></tr></tbody></table></figure>
+
+<p>所以 <code>latexmk -xelatex resume-zh.tex</code> 在最后一步会自动经过 <code>build.py</code>，不需要额外手工调用后处理。</p>
+<p><code>Makefile</code> 中把模板和校验文件也加入了依赖：</p>
+<figure class="highlight makefile"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">DEPS:= resume.cls page-style.tex resume.jpg fontawesome5.sty .latexmkrc \</span><br><span class="line">       md5-hashquine/build.py md5-hashquine/optimized.pdf md5-hashquine/optimized.sha256</span><br></pre></td></tr></tbody></table></figure>
+
+<p>模板或 <code>build.py</code> 变化时会自动触发重建；Python 依赖 <code>pypdf</code> 和 <code>fonttools</code> 安装到 <code>md5-hashquine/.cache/</code>，由 <code>build.py</code> 动态加入 <code>sys.path</code>，不会污染系统 Python 环境。</p>
+<h2 id="3-需要自己生成碰撞文件时"><a href="#3-需要自己生成碰撞文件时" class="headerlink" title="3. 需要自己生成碰撞文件时"></a>3. 需要自己生成碰撞文件时</h2><p>如果修改了个人前缀，或者需要重新生成自己的模板，则需要走从零生成流程（见 <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmYvcmVzdW1lL2Jsb2IvbWFzdGVyL21kNS1oYXNocXVpbmUvZ2VuZXJhdGUucHk=">generate.py<i class="fa fa-external-link-alt"></i></span> 和 <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmYvcmVzdW1lL2Jsb2IvbWFzdGVyL21kNS1oYXNocXVpbmUvY2FyZC5weQ==">card.py<i class="fa fa-external-link-alt"></i></span>）：</p>
+<ol>
+<li>安装 HashClash v1.2b（Linux），把 <code>md5_diffpathforward</code>、<code>md5_diffpathconnect</code> 放到 <code>md5-hashquine/.cache/hashclash/bin/</code>；</li>
+<li>运行 <code>python3 md5-hashquine/generate.py</code>，按顺序计算 512 组 UniColl 碰撞，进度会保存到 <code>.cache/hashclash/work/progress.bin</code>，支持断点续算；</li>
+<li>运行 <code>python3 -B md5-hashquine/card.py --install</code>，校验全部碰撞对，安装为新的 <code>optimized.pdf</code>，并把 SHA-256 写入 <code>optimized.sha256</code>。</li>
+</ol>
+<p>这一步耗时很长，但只需要做一次。平时直接在仓库里使用已经提交的 <code>optimized.pdf</code> 即可，构建时校验 SHA-256，不会重复做碰撞搜索。</p>
+<h1 id="0x04-CI-中的验证"><a href="#0x04-CI-中的验证" class="headerlink" title="0x04. CI 中的验证"></a>0x04. CI 中的验证</h1><p><code>.github/workflows/ci.yml</code> 里对 MD5 自引用做了比较完整的校验：</p>
+<ul>
+<li><code>make template</code> 生成不包含 MD5 功能的独立版模板，验证脱离本地脚本也能编译；</li>
+<li><code>make -B zh</code> 强制重新编译个人版简历；</li>
+<li>用 Ghostscript 检查 PDF 结构：<br><code>gs -dPDFSTOPONERROR -sDEVICE=nullpage</code>；</li>
+<li>运行 <code>build.py --check resume-zh.pdf</code>；</li>
+<li>反向测试：复制一份并在末尾追加一个换行，确认 <code>--check</code> 必须失败；</li>
+<li>只有在源码、模板、字体配置或构建脚本发生变化时，才把通过检查的 <code>resume-zh.pdf</code> 提交回 <code>master</code>，并只提交生成的 PDF，不在写权限任务中执行构建脚本。</li>
+</ul>
+<h1 id="0x05-推荐我的-LaTeX-简历模板"><a href="#0x05-推荐我的-LaTeX-简历模板" class="headerlink" title="0x05. 推荐我的 LaTeX 简历模板"></a>0x05. 推荐我的 LaTeX 简历模板</h1><p>模板仓库：<span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmYvcmVzdW1l">de-conf/resume<i class="fa fa-external-link-alt"></i></span></p>
+<p><img src="/2025/09/23/cv-latex/resume-preview.png" loading="lazy"></p>
+<p>项目基于 <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2xpd2VpdGlhbnV4L3Jlc3VtZQ==">Weitian LI 的 resume 模板<i class="fa fa-external-link-alt"></i></span>（其又基于 YAAC 和 Plasmati Graduate CV）继续修改，主要特点：</p>
+<ul>
+<li>XeLaTeX 排版，支持中英文混排，中文使用 Noto Serif CJK / Fandol 等字体；</li>
+<li>首页包含头像、联系方式和颜色主题，<code>\name</code>、<code>\tagline</code>、<code>\keywords</code> 只写一次，页眉和 PDF 元数据自动联动；</li>
+<li><code>page-style.tex</code> 抽象页眉页脚，支持“当前页 / 总页数”、最后页脚注等；</li>
+<li><code>resume.cls</code> 支持 <code>monochrome</code> 黑白主题和 <code>portable</code> 模式；</li>
+<li><code>make template</code> 生成不依赖本地 Python/碰撞脚本的独立模板包 <code>dist/resume-template.zip</code>，解压后用普通 <code>latexmk -xelatex resume-zh.tex</code> 即可编译；</li>
+<li><code>make zh</code> 生成个人版 <code>resume-zh.pdf</code>，自动执行 MD5 自嵌入和校验；</li>
+<li>提供预碰撞文件 <code>md5-hashquine/optimized.pdf</code> 和 <code>optimized.sha256</code>，日常构建快速、可重复；<a href="optimized.pdf">示例 optimized.pdf</a> 也放在文章附件中；</li>
+<li>GitHub Actions 自动验证模板编译、PDF 结构和 MD5 正反例测试，只在构建相关文件变化时回写生成的 PDF。</li>
+</ul>
+<p>使用方式：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">git <span class="built_in">clone</span> https://github.com/de-conf/resume.git</span><br><span class="line"><span class="built_in">cd</span> resume</span><br><span class="line"></span><br><span class="line"><span class="comment"># 生成独立模板（不带 MD5 自引用）</span></span><br><span class="line">make template</span><br><span class="line"></span><br><span class="line"><span class="comment"># 生成个人简历（带 MD5 自引用）</span></span><br><span class="line">make zh</span><br><span class="line"></span><br><span class="line"><span class="comment"># 校验</span></span><br><span class="line">python3 md5-hashquine/build.py <span class="attr">--check</span> resume-zh.pdf</span><br><span class="line"><span class="built_in">md5sum</span> resume-zh.pdf</span><br></pre></td></tr></tbody></table></figure>
+
+<p>现在仓库里的 <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmYvcmVzdW1lL2Jsb2IvbWFzdGVyL3Jlc3VtZS16aC5wZGY=">resume-zh.pdf<i class="fa fa-external-link-alt"></i></span> 就是最终效果，末页的 MD5 和文件自身的 MD5 一致。</p>
+<h1 id="注意"><a href="#注意" class="headerlink" title="注意"></a>注意</h1><ul>
+<li>MD5 已经不适合作为安全校验算法，本文的 MD5 自引用主要是 hashquine 技巧和展示用途；如果确实需要防篡改，建议使用 GPG 签名或发布到可信源的外部哈希。</li>
+<li>碰撞图像数据来自 <span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL0hFNzA4Ni9wZGYtbWQ1LWhhc2hxdWluZQ==">HE7086/pdf-md5-hashquine<i class="fa fa-external-link-alt"></i></span>，遵循 MIT 许可；个人模板的修改和使用请遵循仓库对应许可。</li>
+<li>PDF 的自引用结果和字体环境、PDF 生成器版本有关，同一份源码最好在相同字体环境下复现，不要期望在不同系统上得到完全相同的文件字节。</li>
+</ul>
+<h1 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h1><ul>
+<li><span class="exturl" data-url="aHR0cHM6Ly93d3cuemhpaHUuY29tL3F1ZXN0aW9uLzQxMTE5MTI4Nw==">知乎问题 411191287<i class="fa fa-external-link-alt"></i></span></li>
+<li><span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmYvcmVzdW1l">de-conf/resume：我的简历模板<i class="fa fa-external-link-alt"></i></span></li>
+<li><span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL0hFNzA4Ni9wZGYtbWQ1LWhhc2hxdWluZQ==">HE7086/pdf-md5-hashquine<i class="fa fa-external-link-alt"></i></span></li>
+<li><span class="exturl" data-url="aHR0cHM6Ly9naXRodWIuY29tL2NyLW1hcmNzdGV2ZW5zL2hhc2hjbGFzaA==">HashClash<i class="fa fa-external-link-alt"></i></span></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>Deconf
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://deconf.xyz/2025/09/23/cv-latex/" title="cv-latex">https://deconf.xyz/2025/09/23/cv-latex/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <span class="exturl" data-url="aHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LW5jLW5kLzQuMC9kZWVkLnpo"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-ND</span> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Latex-PDF-MD5/" rel="tag"># Latex,PDF,MD5</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2025/03/21/postgres%20Space%20occupation%20problem/" rel="prev" title="Postgres 数据库大小与数据表大小不匹配问题的解决办法">
+                  <i class="fa fa-angle-left"></i> Postgres 数据库大小与数据表大小不匹配问题的解决办法
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/22/terminal_tips/" rel="next" title="我有特别的终端使用技巧">
+                  我有特别的终端使用技巧 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    
+  <div class="comments" id="disqus_thread">
+    <noscript>Please enable JavaScript to view the comments powered by Disqus.</noscript>
+  </div>
+  
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2019 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="user"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Deconf</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">24k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">1:27</span>
+  </span>
+</div>
+  <div class="powered-by">由 <span class="exturl" data-url="aHR0cHM6Ly9oZXhvLmlv">Hexo</span> & <span class="exturl" data-url="aHR0cHM6Ly90aGVtZS1uZXh0LmpzLm9yZw==">NexT.Gemini</span> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+  <span class="exturl github-corner" data-url="aHR0cHM6Ly9naXRodWIuY29tL2RlLWNvbmY=" title="在 GitHub 上关注我" aria-label="在 GitHub 上关注我"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></span>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="disqus" type="application/json">{"enable":true,"shortname":"de-conf","count":false,"i18n":{"disqus":"disqus"}}</script>
+<script src="/js/third-party/comments/disqus.js" defer></script>
+
+</body>
+</html>
